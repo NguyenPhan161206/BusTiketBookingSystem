@@ -1,0 +1,67 @@
+<div class="mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Tin tức & Khuyến mãi</li>
+    </ol>
+  </nav>
+  <h1 class="display-6 fw-bold mb-2">Tin tức & Khuyến mãi</h1>
+  <p class="lead text-muted">Cập nhật tin tức mới nhất về các tuyến xe, cẩm nang du lịch và các chương trình ưu đãi hấp dẫn.</p>
+</div>
+
+{{!-- Bộ lọc theo danh mục --}}
+<div class="d-flex gap-2 mb-4">
+  <a href="/news" class="btn btn-sm {{#if (not selectedCategory)}}btn-primary{{else}}btn-outline-secondary{{/if}} rounded-pill px-3">
+    Tất cả bài viết
+  </a>
+  <a href="/news?category=promotion" class="btn btn-sm {{#if (eq selectedCategory "promotion")}}btn-danger{{else}}btn-outline-danger{{/if}} rounded-pill px-3">
+    🔥 Khuyến mãi & Giảm giá
+  </a>
+  <a href="/news?category=news" class="btn btn-sm {{#if (eq selectedCategory "news")}}btn-primary{{else}}btn-outline-primary{{/if}} rounded-pill px-3">
+    📰 Cẩm nang du lịch
+  </a>
+</div>
+
+{{!-- Danh sách bài viết dạng Card lưới --}}
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-4">
+  {{#if articles.length}}
+    {{#each articles}}
+      <div class="col">
+        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="bg-light text-center py-5 border-bottom position-relative" style="min-height: 160px; background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);">
+            <div class="display-4 text-white">
+              {{#if (eq category "promotion")}}🎁{{else}}🚌{{/if}}
+            </div>
+            <span class="position-absolute top-0 end-0 m-3 badge {{#if (eq category "promotion")}}text-bg-danger{{else}}text-bg-light text-primary{{/if}}">
+              {{#if (eq category "promotion")}}Ưu đãi{{else}}Tin tức{{/if}}
+            </span>
+          </div>
+          <div class="card-body p-4 d-flex flex-column">
+            <div class="text-muted small mb-2">
+              📅 {{formatDate published_at "date"}}
+            </div>
+            <h5 class="card-title fw-bold mb-2">
+              <a href="/news/{{slug}}" class="text-decoration-none text-dark stretched-link">
+                {{title}}
+              </a>
+            </h5>
+            <p class="card-text text-muted small flex-grow-1">
+              {{summary}}
+            </p>
+            <div class="text-primary fw-semibold small mt-2">
+              Đọc tiếp &rarr;
+            </div>
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  {{else}}
+    <div class="col-12 text-center py-5 text-muted">
+      Chưa có bài viết nào trong chuyên mục này.
+    </div>
+  {{/if}}
+</div>
+
+{{#if articles.length}}
+  {{> pagination pagination=pagination}}
+{{/if}}

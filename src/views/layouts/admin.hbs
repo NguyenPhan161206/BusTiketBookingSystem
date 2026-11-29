@@ -8,32 +8,190 @@
   <title>{{#if title}}{{title}} | {{/if}}Quản trị {{appName}}</title>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/app.css">
+  <style>
+    .admin-sidebar {
+      min-height: calc(100vh - 56px);
+      background-color: #f8f9fa;
+    }
+    .admin-sidebar .nav-link {
+      color: #495057;
+      font-weight: 500;
+      padding: 0.6rem 1rem;
+      border-radius: 0.375rem;
+      margin-bottom: 0.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .admin-sidebar .nav-link:hover {
+      color: #0d6efd;
+      background-color: #e9ecef;
+    }
+    .admin-sidebar .nav-link.active {
+      color: #fff;
+      background-color: #0d6efd;
+    }
+    .admin-sidebar .sidebar-heading {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05rem;
+      font-weight: 700;
+      color: #6c757d;
+      padding: 0.75rem 1rem 0.25rem;
+    }
+  </style>
   {{{_sections.head}}}
 </head>
-<body class="d-flex flex-column min-vh-100">
-  {{!-- ============================================================
-       LAYOUT QUẢN TRỊ / NHÂN VIÊN - khung trống do base dựng.
-       TV2 phụ trách hoàn thiện topbar / sidebar / menu.
-       Dùng trong controller: res.render('catalog/stations', { layout: 'admin', title: '...' })
-       ============================================================ --}}
-  <header class="navbar bg-dark border-bottom" data-bs-theme="dark">
+<body class="d-flex flex-column min-vh-100 bg-light">
+  {{!-- Topbar Quản trị --}}
+  <header class="navbar navbar-expand-lg bg-dark border-bottom sticky-top" data-bs-theme="dark">
     <div class="container-fluid">
-      <a class="navbar-brand" href="/admin">Quản trị {{appName}}</a>
-      {{!-- TODO(TV2): nút mở sidebar trên mobile, thông tin tài khoản --}}
+      <div class="d-flex align-items-center gap-2">
+        <button class="navbar-toggler d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebarOffcanvas" aria-controls="adminSidebarOffcanvas" aria-label="Mở menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="/admin">
+          <span class="badge text-bg-primary">ADMIN</span>
+          {{appName}}
+        </a>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" target="_blank" class="btn btn-sm btn-outline-light d-none d-sm-inline-flex align-items-center gap-1">
+          <span>Xem Website</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16">
+            <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z"/>
+            <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0v-5z"/>
+          </svg>
+        </a>
+
+        {{#if currentUser}}
+          <div class="dropdown">
+            <button class="btn btn-sm btn-dark dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="badge rounded-pill text-bg-success">{{currentUser.role}}</span>
+              <span class="text-white">{{currentUser.fullName}}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><a class="dropdown-item" href="/account/profile">Thông tin tài khoản</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form method="post" action="/auth/logout">
+                  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+                  <button type="submit" class="dropdown-item text-danger">Đăng xuất</button>
+                </form>
+              </li>
+            </ul>
+          </div>
+        {{/if}}
+      </div>
     </div>
   </header>
 
   <div class="container-fluid flex-grow-1">
     <div class="row">
-      <aside class="col-md-3 col-lg-2 border-end py-3 d-none d-md-block">
-        {{!-- TODO(TV2): sidebar menu quản trị (dùng helper activeIf) --}}
+      {{!-- Sidebar Desktop --}}
+      <aside class="col-md-3 col-lg-2 border-end admin-sidebar py-3 d-none d-md-block">
+        <ul class="nav flex-column">
+          <li class="sidebar-heading">Danh mục vận hành (TV2)</li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/stations'}}" href="/admin/stations">
+              <span>🏢 Bến xe</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/pickup-points'}}" href="/admin/pickup-points">
+              <span>📍 Điểm đón / trả</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/routes'}}" href="/admin/routes">
+              <span>🛣️ Tuyến xe</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/seat-layouts'}}" href="/admin/seat-layouts">
+              <span>💺 Sơ đồ ghế</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/buses'}}" href="/admin/buses">
+              <span>🚌 Xe khách</span>
+            </a>
+          </li>
+
+          <li class="sidebar-heading mt-3">Nội dung (TV2)</li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/news'}}" href="/admin/news">
+              <span>📰 Tin tức & Ưu đãi</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/faqs'}}" href="/admin/faqs">
+              <span>❓ Hỏi đáp & Chính sách</span>
+            </a>
+          </li>
+
+          <li class="sidebar-heading mt-3">Điều hành & Khách hàng</li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/trips'}}" href="/admin/trips">
+              <span>🗓️ Quản lý chuyến</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/bookings'}}" href="/admin/bookings">
+              <span>🎫 Quản lý đặt vé</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/reports'}}" href="/admin/reports">
+              <span>📊 Báo cáo thống kê</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link {{activeIf '/admin/users'}}" href="/admin/users">
+              <span>👥 Người dùng</span>
+            </a>
+          </li>
+        </ul>
       </aside>
-      <main class="col-md-9 col-lg-10 py-4">
+
+      {{!-- Sidebar Offcanvas cho Mobile / Tablet --}}
+      <div class="offcanvas offcanvas-start bg-light" tabindex="-1" id="adminSidebarOffcanvas" aria-labelledby="adminSidebarOffcanvasLabel">
+        <div class="offcanvas-header bg-dark text-white">
+          <h5 class="offcanvas-title" id="adminSidebarOffcanvasLabel">Menu Quản trị</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Đóng"></button>
+        </div>
+        <div class="offcanvas-body">
+          <ul class="nav flex-column">
+            <li class="sidebar-heading">Danh mục vận hành (TV2)</li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/stations'}}" href="/admin/stations">🏢 Bến xe</a></li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/pickup-points'}}" href="/admin/pickup-points">📍 Điểm đón / trả</a></li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/routes'}}" href="/admin/routes">🛣️ Tuyến xe</a></li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/seat-layouts'}}" href="/admin/seat-layouts">💺 Sơ đồ ghế</a></li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/buses'}}" href="/admin/buses">🚌 Xe khách</a></li>
+
+            <li class="sidebar-heading mt-3">Nội dung (TV2)</li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/news'}}" href="/admin/news">📰 Tin tức & Ưu đãi</a></li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/faqs'}}" href="/admin/faqs">❓ Hỏi đáp & Chính sách</a></li>
+
+            <li class="sidebar-heading mt-3">Điều hành</li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/trips'}}" href="/admin/trips">🗓️ Quản lý chuyến</a></li>
+            <li class="nav-item"><a class="nav-link {{activeIf '/admin/bookings'}}" href="/admin/bookings">🎫 Quản lý đặt vé</a></li>
+          </ul>
+        </div>
+      </div>
+
+      {{!-- Nội dung chính của trang con --}}
+      <main class="col-md-9 col-lg-10 py-4 px-md-4">
         {{> flash}}
         {{{body}}}
       </main>
     </div>
   </div>
+
+  <footer class="bg-white border-top py-3 text-center text-muted small mt-auto">
+    &copy; {{year}} {{appName}} - Hệ thống Quản trị Vận hành & Đặt vé xe khách
+  </footer>
 
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/js/app.js"></script>

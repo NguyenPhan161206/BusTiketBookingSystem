@@ -1,0 +1,86 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{#if isEdit}}✏️ Chỉnh sửa Bến xe{{else}}➕ Thêm Bến xe mới{{/if}}</h1>
+        <p class="text-muted mb-0">Điền đầy đủ các thông tin cần thiết của bến xe.</p>
+      </div>
+      <a href="/admin/stations" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="{{#if isEdit}}/admin/stations/{{station.id}}/edit{{else}}/admin/stations/create{{/if}}">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+          <div class="row g-3">
+            {{!-- Mã bến xe --}}
+            <div class="col-md-4">
+              <label for="code" class="form-label fw-semibold">Mã bến xe <span class="text-danger">*</span></label>
+              <input type="text" class="form-control font-monospace text-uppercase" id="code" name="code" value="{{station.code}}" placeholder="VD: BX-MIENDONG" required>
+              <div class="form-text">Mã định danh duy nhất (chữ in hoa).</div>
+            </div>
+
+            {{!-- Tên bến xe --}}
+            <div class="col-md-8">
+              <label for="name" class="form-label fw-semibold">Tên bến xe <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="name" name="name" value="{{station.name}}" placeholder="VD: Bến xe Miền Đông Mới" required>
+            </div>
+
+            {{!-- Tỉnh / Thành phố --}}
+            <div class="col-md-6">
+              <label for="province" class="form-label fw-semibold">Tỉnh / Thành phố <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="province" name="province" list="provinceList" value="{{station.province}}" placeholder="VD: TP. Hồ Chí Minh" required>
+              <datalist id="provinceList">
+                <option value="TP. Hồ Chí Minh">
+                <option value="Hà Nội">
+                <option value="Đà Lạt">
+                <option value="Lâm Đồng">
+                <option value="Khánh Hòa">
+                <option value="Nha Trang">
+                <option value="Lào Cai">
+                <option value="Đà Nẵng">
+                <option value="Cần Thơ">
+                <option value="Bình Thuận">
+                <option value="Vũng Tàu">
+              </datalist>
+              <div class="form-text">Dùng để gợi ý điểm đi/điểm đến cho khách.</div>
+            </div>
+
+            {{!-- Số điện thoại --}}
+            <div class="col-md-6">
+              <label for="phone" class="form-label fw-semibold">Số điện thoại liên hệ</label>
+              <input type="tel" class="form-control" id="phone" name="phone" value="{{station.phone}}" placeholder="VD: 028 3511 6858">
+            </div>
+
+            {{!-- Địa chỉ chi tiết --}}
+            <div class="col-12">
+              <label for="address" class="form-label fw-semibold">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="address" name="address" value="{{station.address}}" placeholder="VD: 501 Hoàng Hữu Nam, P. Long Bình, TP. Thủ Đức" required>
+            </div>
+
+            {{!-- Trạng thái --}}
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-semibold">Trạng thái hoạt động</label>
+              <select class="form-select" id="status" name="status">
+                <option value="active" {{#if (eq station.status "active")}}selected{{/if}}>Hoạt động (Cho phép mở chuyến)</option>
+                <option value="inactive" {{#if (eq station.status "inactive")}}selected{{/if}}>Ngưng hoạt động</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/stations" class="btn btn-light border">Hủy</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              {{#if isEdit}}Lưu thay đổi{{else}}Thêm bến xe{{/if}}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

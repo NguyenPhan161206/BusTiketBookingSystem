@@ -1,0 +1,96 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{#if isEdit}}✏️ Chỉnh sửa Xe khách{{else}}➕ Thêm Xe khách mới{{/if}}</h1>
+        <p class="text-muted mb-0">Khai báo thông tin xe và gắn với sơ đồ ghế tương ứng.</p>
+      </div>
+      <a href="/admin/buses" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="{{#if isEdit}}/admin/buses/{{bus.id}}/edit{{else}}/admin/buses/create{{/if}}">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+          <div class="row g-3">
+            {{!-- Biển số xe --}}
+            <div class="col-md-6">
+              <label for="plate_number" class="form-label fw-semibold">Biển số xe <span class="text-danger">*</span></label>
+              <input type="text" class="form-control font-monospace text-uppercase fw-bold" id="plate_number" name="plate_number" value="{{bus.plate_number}}" placeholder="VD: 51B-123.45" required>
+              <div class="form-text">Biển số xe viết liền hoặc có dấu gạch/chấm.</div>
+            </div>
+
+            {{!-- Tên định danh xe --}}
+            <div class="col-md-6">
+              <label for="name" class="form-label fw-semibold">Tên định danh xe</label>
+              <input type="text" class="form-control" id="name" name="name" value="{{bus.name}}" placeholder="VD: Xe Limousine Cung Điện 01">
+            </div>
+
+            {{!-- Loại xe --}}
+            <div class="col-md-6">
+              <label for="bus_type" class="form-label fw-semibold">Loại xe <span class="text-danger">*</span></label>
+              <select class="form-select" id="bus_type" name="bus_type" required>
+                <option value="sleeper" {{#if (eq bus.bus_type "sleeper")}}selected{{/if}}>Giường nằm tiêu chuẩn</option>
+                <option value="limousine" {{#if (eq bus.bus_type "limousine")}}selected{{/if}}>Limousine VIP</option>
+                <option value="seat" {{#if (eq bus.bus_type "seat")}}selected{{/if}}>Ghế ngồi</option>
+              </select>
+            </div>
+
+            {{!-- Sơ đồ ghế áp dụng --}}
+            <div class="col-md-6">
+              <label for="seat_layout_id" class="form-label fw-semibold">Sơ đồ ghế áp dụng <span class="text-danger">*</span></label>
+              <select class="form-select" id="seat_layout_id" name="seat_layout_id" required>
+                <option value="">-- Chọn sơ đồ ghế --</option>
+                {{#each layouts}}
+                  <option value="{{id}}" {{#if (eq id ../bus.seat_layout_id)}}selected{{/if}}>
+                    {{name}} ({{total_seats}} chỗ - {{total_floors}} tầng)
+                  </option>
+                {{/each}}
+              </select>
+              <div class="form-text">Khách sẽ nhìn thấy sơ đồ này khi đặt vé.</div>
+            </div>
+
+            {{!-- Tiện ích trên xe --}}
+            <div class="col-12">
+              <label class="form-label fw-semibold">Các tiện ích trang bị trên xe</label>
+              <div class="row row-cols-2 row-cols-md-3 g-2 bg-light p-3 rounded-3 border">
+                {{#each availableAmenities}}
+                  <div class="col">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="amenities" value="{{key}}" id="amenity_{{key}}" {{#if checked}}checked{{/if}}>
+                      <label class="form-check-label" for="amenity_{{key}}">
+                        {{label}}
+                      </label>
+                    </div>
+                  </div>
+                {{/each}}
+              </div>
+            </div>
+
+            {{!-- Trạng thái --}}
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-semibold">Trạng thái xe</label>
+              <select class="form-select" id="status" name="status">
+                <option value="active" {{#if (eq bus.status "active")}}selected{{/if}}>Đang hoạt động (Sẵn sàng xếp chuyến)</option>
+                <option value="maintenance" {{#if (eq bus.status "maintenance")}}selected{{/if}}>Đang bảo dưỡng định kỳ</option>
+                <option value="retired" {{#if (eq bus.status "retired")}}selected{{/if}}>Ngưng hoạt động / Thanh lý</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/buses" class="btn btn-light border">Hủy</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              {{#if isEdit}}Lưu thay đổi{{else}}Thêm xe khách{{/if}}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,76 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{#if isEdit}}✏️ Chỉnh sửa Điểm đón / trả{{else}}➕ Thêm Điểm đón / trả mới{{/if}}</h1>
+        <p class="text-muted mb-0">Khai báo địa điểm đón/trả khách của bến xe hoặc văn phòng trung chuyển.</p>
+      </div>
+      <a href="/admin/pickup-points" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="{{#if isEdit}}/admin/pickup-points/{{point.id}}/edit{{else}}/admin/pickup-points/create{{/if}}">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+          <div class="row g-3">
+            {{!-- Bến xe trực thuộc --}}
+            <div class="col-md-6">
+              <label for="station_id" class="form-label fw-semibold">Bến xe trực thuộc <span class="text-danger">*</span></label>
+              <select class="form-select" id="station_id" name="station_id" required>
+                <option value="">-- Chọn bến xe --</option>
+                {{#each stations}}
+                  <option value="{{id}}" {{#if (eq id ../point.station_id)}}selected{{/if}}>
+                    {{name}} ({{province}})
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+
+            {{!-- Phân loại điểm --}}
+            <div class="col-md-6">
+              <label for="point_type" class="form-label fw-semibold">Phân loại điểm <span class="text-danger">*</span></label>
+              <select class="form-select" id="point_type" name="point_type" required>
+                <option value="both" {{#if (eq point.point_type "both")}}selected{{/if}}>🔵 Cả đón và trả khách</option>
+                <option value="pickup" {{#if (eq point.point_type "pickup")}}selected{{/if}}>🟢 Chỉ đón khách</option>
+                <option value="dropoff" {{#if (eq point.point_type "dropoff")}}selected{{/if}}>🔴 Chỉ trả khách</option>
+              </select>
+            </div>
+
+            {{!-- Tên điểm đón/trả --}}
+            <div class="col-12">
+              <label for="name" class="form-label fw-semibold">Tên điểm đón / trả <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="name" name="name" value="{{point.name}}" placeholder="VD: Văn phòng Quận 1, Cổng số 2 Bến xe, Cây xăng Hàng Xanh..." required>
+            </div>
+
+            {{!-- Địa chỉ chi tiết --}}
+            <div class="col-12">
+              <label for="address" class="form-label fw-semibold">Địa chỉ chi tiết <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="address" name="address" value="{{point.address}}" placeholder="VD: 272 Phạm Ngũ Lão, P. Phạm Ngũ Lão, Quận 1" required>
+            </div>
+
+            {{!-- Trạng thái --}}
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-semibold">Trạng thái hoạt động</label>
+              <select class="form-select" id="status" name="status">
+                <option value="active" {{#if (eq point.status "active")}}selected{{/if}}>Đang hoạt động</option>
+                <option value="inactive" {{#if (eq point.status "inactive")}}selected{{/if}}>Tạm ngưng hoạt động</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/pickup-points" class="btn btn-light border">Hủy</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              {{#if isEdit}}Lưu thay đổi{{else}}Thêm điểm đón/trả{{/if}}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

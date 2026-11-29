@@ -5,30 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{csrfToken}}">
   <title>{{#if title}}{{title}} | {{/if}}{{appName}}</title>
-  {{!-- Trang tĩnh dùng Tailwind CSS (KHÔNG trộn với Bootstrap).
-       CSS build từ src/styles/tailwind.css, chỉ quét class trong src/views/static/ --}}
+  {{!-- Trang tĩnh dùng Tailwind CSS 4 thuần (KHÔNG dùng Bootstrap) --}}
   <link rel="stylesheet" href="/css/tailwind.css">
   {{{_sections.head}}}
 </head>
-<body class="min-h-screen flex flex-col bg-white text-slate-800">
-  {{!-- ============================================================
-       LAYOUT TRANG TĨNH - khung trống do base dựng. TV2 hoàn thiện.
-       Dùng: res.render('static/about', { layout: 'static', title: 'Giới thiệu' })
-       ============================================================ --}}
-  <header class="border-b">
-    {{!-- TODO(TV2): header trang tĩnh --}}
-    <div class="mx-auto max-w-6xl px-4 py-3">
-      <a href="/" class="font-semibold">{{appName}}</a>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased font-sans">
+  {{!-- Header trang tĩnh Tailwind --}}
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <a href="/" class="text-xl font-bold text-blue-600 flex items-center gap-2">
+          <span>🚌</span>
+          <span>{{appName}}</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
+          <a href="/" class="hover:text-blue-600 transition">Trang chủ</a>
+          <a href="/pages/about" class="hover:text-blue-600 transition">Giới thiệu</a>
+          <a href="/news" class="hover:text-blue-600 transition">Tin tức & Ưu đãi</a>
+          <a href="/pages/faq" class="hover:text-blue-600 transition">Hỏi đáp (FAQ)</a>
+          <a href="/pages/contact" class="hover:text-blue-600 transition">Liên hệ</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/" class="inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow transition">
+          Đặt vé ngay
+        </a>
+      </div>
     </div>
   </header>
 
+  {{!-- Nội dung trang tĩnh --}}
   <main class="flex-1">
     {{{body}}}
   </main>
 
-  <footer class="border-t">
-    {{!-- TODO(TV2): footer trang tĩnh --}}
-    <div class="mx-auto max-w-6xl px-4 py-3 text-sm text-slate-500">&copy; {{year}} {{appName}}</div>
+  {{!-- Footer trang tĩnh Tailwind --}}
+  <footer class="bg-slate-900 text-slate-400 text-sm mt-12 border-t border-slate-800">
+    <div class="mx-auto max-w-6xl px-4 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <div class="text-white font-bold text-lg mb-3 flex items-center gap-2">
+          <span>🚌</span>
+          <span>{{appName}}</span>
+        </div>
+        <p class="text-slate-400 text-xs leading-relaxed">
+          Nền tảng đặt vé xe khách liên tỉnh trực tuyến hàng đầu tại Việt Nam. Kết nối các tuyến xe chất lượng cao với trải nghiệm chọn ghế trực quan.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Thông tin chung</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/pages/about" class="hover:text-white transition">Về chúng tôi</a></li>
+          <li><a href="/news" class="hover:text-white transition">Tin tức & Sự kiện</a></li>
+          <li><a href="/pages/faq" class="hover:text-white transition">Câu hỏi thường gặp</a></li>
+          <li><a href="/pages/contact" class="hover:text-white transition">Hỗ trợ & Góp ý</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Chính sách & Quy định</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="/pages/terms" class="hover:text-white transition">Điều khoản sử dụng</a></li>
+          <li><a href="/pages/privacy" class="hover:text-white transition">Chính sách bảo mật</a></li>
+          <li><a href="/pages/faq" class="hover:text-white transition">Chính sách đổi trả & hủy vé</a></li>
+          <li><a href="/pages/faq" class="hover:text-white transition">Quy định về hành lý</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Tổng đài hỗ trợ</h4>
+        <div class="text-white font-bold text-lg text-blue-400 mb-1">1900 6868</div>
+        <p class="text-xs text-slate-400 mb-2">Hỗ trợ khách hàng 24/7</p>
+        <p class="text-xs text-slate-400">Email: hotro@busticket.local</p>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      &copy; {{year}} {{appName}} - Bảo lưu mọi quyền. Phát triển bởi Nhóm 5 SV.
+    </div>
   </footer>
 
   <script src="/js/app.js"></script>

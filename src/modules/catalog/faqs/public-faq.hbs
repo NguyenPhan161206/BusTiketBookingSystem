@@ -1,0 +1,50 @@
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="text-center mb-5">
+      <span class="badge rounded-pill text-bg-primary px-3 py-2 mb-2">HỖ TRỢ KHÁCH HÀNG</span>
+      <h1 class="display-6 fw-bold">Câu hỏi thường gặp & Chính sách</h1>
+      <p class="lead text-muted">Giải đáp các thắc mắc phổ biến nhất của quý khách về quy trình đặt vé, thanh toán và đi xe.</p>
+    </div>
+
+    {{#each groupedFaqs}}
+      <div class="mb-5">
+        <h4 class="fw-bold text-primary border-bottom pb-2 mb-3">
+          {{categoryLabel}}
+        </h4>
+        <div class="accordion shadow-sm rounded-3 overflow-hidden" id="accordion_{{categoryKey}}">
+          {{#each items}}
+            <div class="accordion-item border-0 border-bottom">
+              <h2 class="accordion-header" id="heading_{{id}}">
+                <button class="accordion-button collapsed fw-semibold text-dark" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_{{id}}" aria-expanded="false" aria-controls="collapse_{{id}}">
+                  {{question}}
+                </button>
+              </h2>
+              <div id="collapse_{{id}}" class="accordion-collapse collapse" aria-labelledby="heading_{{id}}" data-bs-parent="#accordion_{{../categoryKey}}">
+                <div class="accordion-body text-secondary lh-lg bg-light">
+                  {{answer}}
+                </div>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    {{/each}}
+
+    {{!-- Box trợ giúp --}}
+    <div class="card border-0 bg-primary text-white rounded-4 p-4 text-center mt-5 shadow">
+      <div class="card-body">
+        <div class="fs-1 mb-2">🤖</div>
+        <h4 class="fw-bold mb-2">Vẫn còn thắc mắc?</h4>
+        <p class="text-white-50 mb-3">Trợ lý ảo và đội ngũ hỗ trợ trực tuyến luôn sẵn sàng giải đáp cho bạn 24/7.</p>
+        <div class="d-flex justify-content-center gap-3">
+          <a href="/pages/contact" class="btn btn-light text-primary fw-semibold px-4">
+            Liên hệ nhà xe
+          </a>
+          <a href="/" class="btn btn-outline-light px-4">
+            Về trang chủ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

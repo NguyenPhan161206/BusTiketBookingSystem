@@ -1,0 +1,67 @@
+<div class="row g-4">
+  <div class="col-lg-8">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a href="/news">Tin tức</a></li>
+        <li class="breadcrumb-item active text-truncate" style="max-width: 250px;" aria-current="page">{{article.title}}</li>
+      </ol>
+    </nav>
+
+    <article class="bg-white p-4 p-md-5 rounded-4 border shadow-sm">
+      <div class="mb-3">
+        <span class="badge {{#if (eq article.category "promotion")}}text-bg-danger{{else}}text-bg-primary{{/if}}">
+          {{#if (eq article.category "promotion")}}Ưu đãi & Khuyến mãi{{else}}Tin tức & Cẩm nang{{/if}}
+        </span>
+        <span class="text-muted small ms-2">
+          📅 Đăng ngày {{formatDate article.published_at "datetime"}}
+        </span>
+      </div>
+
+      <h1 class="h2 fw-bold mb-3">{{article.title}}</h1>
+
+      {{#if article.summary}}
+        <div class="lead text-muted mb-4 pb-3 border-bottom fst-italic">
+          {{article.summary}}
+        </div>
+      {{/if}}
+
+      <div class="article-content lh-lg" style="font-size: 1.05rem;">
+        {{{article.content}}}
+      </div>
+
+      <div class="border-top pt-4 mt-5 d-flex justify-content-between align-items-center">
+        <a href="/news" class="btn btn-outline-secondary btn-sm">
+          &larr; Xem tất cả bài viết
+        </a>
+        <a href="/" class="btn btn-primary btn-sm">
+          Tìm chuyến xe ngay
+        </a>
+      </div>
+    </article>
+  </div>
+
+  {{!-- Sidebar bài viết liên quan --}}
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3 border-bottom pb-2">Bài viết mới nhất</h5>
+        <div class="d-flex flex-column gap-3">
+          {{#each recentNews}}
+            <div class="border-bottom pb-2">
+              <span class="badge text-bg-light border text-secondary small mb-1">{{#if (eq category "promotion")}}Ưu đãi{{else}}Tin tức{{/if}}</span>
+              <h6>
+                <a href="/news/{{slug}}" class="text-decoration-none text-dark fw-semibold">
+                  {{title}}
+                </a>
+              </h6>
+              <div class="text-muted small">
+                {{formatDate published_at "date"}}
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

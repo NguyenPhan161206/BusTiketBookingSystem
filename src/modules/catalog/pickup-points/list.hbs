@@ -1,0 +1,145 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">📍 Quản lý Điểm đón / trả</h1>
+    <p class="text-muted mb-0">Quản lý các điểm đón khách, trả khách và văn phòng trung chuyển.</p>
+  </div>
+  <div>
+    <a href="/admin/pickup-points/create" class="btn btn-primary d-inline-flex align-items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+      </svg>
+      Thêm điểm đón/trả mới
+    </a>
+  </div>
+</div>
+
+{{!-- Bộ lọc --}}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="/admin/pickup-points" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label for="searchQuery" class="form-label small fw-semibold">Tìm kiếm</label>
+        <input type="text" class="form-control" id="searchQuery" name="q" value="{{q}}" placeholder="Tên hoặc địa chỉ điểm đón/trả...">
+      </div>
+      <div class="col-md-3">
+        <label for="selectStation" class="form-label small fw-semibold">Bến xe trực thuộc</label>
+        <select class="form-select" id="selectStation" name="stationId">
+          <option value="">-- Tất cả bến xe --</option>
+          {{#each stations}}
+            <option value="{{id}}" {{#if (eq id ../selectedStation)}}selected{{/if}}>{{name}} ({{province}})</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label for="selectType" class="form-label small fw-semibold">Phân loại điểm</label>
+        <select class="form-select" id="selectType" name="pointType">
+          <option value="">-- Tất cả loại --</option>
+          <option value="pickup" {{#if (eq selectedType "pickup")}}selected{{/if}}>Điểm đón khách</option>
+          <option value="dropoff" {{#if (eq selectedType "dropoff")}}selected{{/if}}>Điểm trả khách</option>
+          <option value="both" {{#if (eq selectedType "both")}}selected{{/if}}>Cả đón và trả</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100">Lọc</button>
+        {{#if (or q selectedStation selectedType)}}
+          <a href="/admin/pickup-points" class="btn btn-outline-secondary" title="Xóa lọc">✕</a>
+        {{/if}}
+      </div>
+    </form>
+  </div>
+</div>
+
+{{!-- Bảng danh sách điểm đón/trả --}}
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 70px;">ID</th>
+          <th>Tên điểm đón / trả</th>
+          <th>Bến xe trực thuộc</th>
+          <th>Địa chỉ chi tiết</th>
+          <th style="width: 140px;">Loại điểm</th>
+          <th style="width: 120px;">Trạng thái</th>
+          <th style="width: 140px;" class="text-end">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#if points.length}}
+          {{#each points}}
+            <tr>
+              <td class="text-muted fw-bold">#{{id}}</td>
+              <td class="fw-bold text-primary">{{name}}</td>
+              <td>
+                <div class="fw-semibold">{{station_name}}</div>
+                <small class="text-muted">{{station_province}}</small>
+              </td>
+              <td class="small">{{address}}</td>
+              <td>
+                {{#if (eq point_type "pickup")}}
+                  <span class="badge text-bg-primary">🟢 Điểm đón</span>
+                {{else if (eq point_type "dropoff")}}
+                  <span class="badge text-bg-warning text-dark">🔴 Điểm trả</span>
+                {{else}}
+                  <span class="badge text-bg-success">🔵 Đón & Trả</span>
+                {{/if}}
+              </td>
+              <td>
+                {{#if (eq status "active")}}
+                  <span class="badge text-bg-success">Hoạt động</span>
+                {{else}}
+                  <span class="badge text-bg-secondary">Tạm đóng</span>
+                {{/if}}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="/admin/pickup-points/{{id}}/edit" class="btn btn-outline-primary" title="Chỉnh sửa">
+                    Sửa
+                  </a>
+                  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deletePointModal{{id}}" title="Xóa">
+                    Xóa
+                  </button>
+                </div>
+
+                {{!-- Modal xóa --}}
+                <div class="modal fade" id="deletePointModal{{id}}" tabindex="-1" aria-labelledby="deletePointLabel{{id}}" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content text-start">
+                      <div class="modal-header">
+                        <h5 class="modal-title fs-5" id="deletePointLabel{{id}}">Xác nhận xóa điểm đón/trả</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                      </div>
+                      <div class="modal-body">
+                        Bạn có chắc chắn muốn xóa điểm <strong>{{name}}</strong>?
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <form method="post" action="/admin/pickup-points/{{id}}/delete">
+                          <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                          <button type="submit" class="btn btn-danger">Xóa điểm</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </td>
+            </tr>
+          {{/each}}
+        {{else}}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              Không tìm thấy điểm đón/trả nào.
+            </td>
+          </tr>
+        {{/if}}
+      </tbody>
+    </table>
+  </div>
+
+  {{#if points.length}}
+    <div class="card-footer bg-white border-top py-3">
+      {{> pagination pagination=pagination}}
+    </div>
+  {{/if}}
+</div>

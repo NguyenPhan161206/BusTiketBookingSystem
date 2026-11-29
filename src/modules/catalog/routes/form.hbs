@@ -1,0 +1,93 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{#if isEdit}}✏️ Chỉnh sửa Tuyến xe{{else}}➕ Thêm Tuyến xe mới{{/if}}</h1>
+        <p class="text-muted mb-0">Thiết lập lộ trình kết nối giữa 2 bến xe.</p>
+      </div>
+      <a href="/admin/routes" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="{{#if isEdit}}/admin/routes/{{route.id}}/edit{{else}}/admin/routes/create{{/if}}">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+          <div class="row g-3">
+            {{!-- Tên tuyến xe --}}
+            <div class="col-12">
+              <label for="name" class="form-label fw-semibold">Tên tuyến xe</label>
+              <input type="text" class="form-control" id="name" name="name" value="{{route.name}}" placeholder="Để trống hệ thống sẽ tự động ghép: [Tỉnh đi] - [Tỉnh đến]">
+              <div class="form-text">Ví dụ: Sài Gòn - Đà Lạt, Hà Nội - Sa Pa...</div>
+            </div>
+
+            {{!-- Bến khởi hành --}}
+            <div class="col-md-6">
+              <label for="origin_station_id" class="form-label fw-semibold">Bến khởi hành (Điểm đi) <span class="text-danger">*</span></label>
+              <select class="form-select" id="origin_station_id" name="origin_station_id" required>
+                <option value="">-- Chọn bến khởi hành --</option>
+                {{#each stations}}
+                  <option value="{{id}}" {{#if (eq id ../route.origin_station_id)}}selected{{/if}}>
+                    {{name}} ({{province}})
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+
+            {{!-- Bến kết thúc --}}
+            <div class="col-md-6">
+              <label for="destination_station_id" class="form-label fw-semibold">Bến kết thúc (Điểm đến) <span class="text-danger">*</span></label>
+              <select class="form-select" id="destination_station_id" name="destination_station_id" required>
+                <option value="">-- Chọn bến kết thúc --</option>
+                {{#each stations}}
+                  <option value="{{id}}" {{#if (eq id ../route.destination_station_id)}}selected{{/if}}>
+                    {{name}} ({{province}})
+                  </option>
+                {{/each}}
+              </select>
+            </div>
+
+            {{!-- Khoảng cách km --}}
+            <div class="col-md-4">
+              <label for="distance_km" class="form-label fw-semibold">Khoảng cách (km)</label>
+              <input type="number" class="form-control" id="distance_km" name="distance_km" value="{{route.distance_km}}" min="1" placeholder="VD: 310">
+            </div>
+
+            {{!-- Thời gian dự kiến (phút) --}}
+            <div class="col-md-4">
+              <label for="duration_minutes" class="form-label fw-semibold">Thời gian chạy (phút) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="duration_minutes" name="duration_minutes" value="{{route.duration_minutes}}" min="10" placeholder="VD: 360 (6 tiếng)" required>
+              <div class="form-text">VD: 360 phút = 6 tiếng.</div>
+            </div>
+
+            {{!-- Giá vé cơ sở --}}
+            <div class="col-md-4">
+              <label for="base_price" class="form-label fw-semibold">Giá vé sàn tham khảo (VND) <span class="text-danger">*</span></label>
+              <input type="number" class="form-control" id="base_price" name="base_price" value="{{route.base_price}}" min="1000" step="10000" placeholder="VD: 320000" required>
+            </div>
+
+            {{!-- Trạng thái --}}
+            <div class="col-md-6">
+              <label for="status" class="form-label fw-semibold">Trạng thái tuyến</label>
+              <select class="form-select" id="status" name="status">
+                <option value="active" {{#if (eq route.status "active")}}selected{{/if}}>Mở tuyến (Cho phép tạo chuyến)</option>
+                <option value="inactive" {{#if (eq route.status "inactive")}}selected{{/if}}>Tạm đóng tuyến</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/routes" class="btn btn-light border">Hủy</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              {{#if isEdit}}Lưu thay đổi{{else}}Thêm tuyến xe{{/if}}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

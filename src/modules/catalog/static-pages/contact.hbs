@@ -1,0 +1,71 @@
+<div class="mx-auto max-w-4xl px-4 py-12">
+  <div class="text-center mb-10">
+    <span class="inline-block px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-700 bg-blue-100 rounded-full mb-3">Liên hệ</span>
+    <h1 class="text-3xl font-extrabold text-slate-900 mb-2">Chúng tôi luôn sẵn sàng hỗ trợ bạn</h1>
+    <p class="text-sm text-slate-600">Đội ngũ chăm sóc khách hàng phục vụ 24/7 trên tất cả các kênh.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    {{!-- Thông tin liên hệ --}}
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h3 class="text-lg font-bold text-slate-900 border-b pb-3">Thông tin nhà xe</h3>
+      
+      <div class="flex items-start gap-3 text-sm">
+        <span class="text-xl">📍</span>
+        <div>
+          <div class="font-semibold text-slate-900">Trụ sở chính:</div>
+          <div class="text-slate-600">501 Hoàng Hữu Nam, P. Long Bình, TP. Thủ Đức, TP. Hồ Chí Minh</div>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 text-sm">
+        <span class="text-xl">📞</span>
+        <div>
+          <div class="font-semibold text-slate-900">Tổng đài đặt vé & CSKH:</div>
+          <div class="text-blue-600 font-bold text-base">1900 6868 (1.000đ/phút)</div>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 text-sm">
+        <span class="text-xl">✉️</span>
+        <div>
+          <div class="font-semibold text-slate-900">Email hỗ trợ:</div>
+          <div class="text-slate-600">hotro@busticket.local</div>
+        </div>
+      </div>
+
+      <div class="flex items-start gap-3 text-sm">
+        <span class="text-xl">⏰</span>
+        <div>
+          <div class="font-semibold text-slate-900">Thời gian làm việc:</div>
+          <div class="text-slate-600">24/7 (kể cả Thứ Bảy, Chủ Nhật và ngày Lễ)</div>
+        </div>
+      </div>
+    </div>
+
+    {{!-- Form gửi phản hồi --}}
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <h3 class="text-lg font-bold text-slate-900 border-b pb-3 mb-4">Gửi tin nhắn hoặc góp ý</h3>
+      <form class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên của bạn</label>
+          <input type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nguyễn Văn A" required>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Số điện thoại hoặc Email</label>
+          <input type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="0901 xxx xxx hoặc email@domain.com" required>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung tin nhắn</label>
+          <textarea rows="4" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Nhập nội dung cần hỗ trợ hoặc góp ý chất lượng dịch vụ..." required></textarea>
+        </div>
+
+        <button type="button" onclick="alert('Cảm ơn bạn đã gửi tin nhắn! Bộ phận hỗ trợ sẽ phản hồi trong thời gian sớm nhất.')" class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow transition">
+          Gửi tin nhắn
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

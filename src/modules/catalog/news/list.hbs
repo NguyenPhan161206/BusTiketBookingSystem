@@ -1,0 +1,145 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">📰 Quản lý Tin tức & Khuyến mãi</h1>
+    <p class="text-muted mb-0">Đăng tải thông báo, bài viết du lịch và các chương trình ưu đãi giảm giá.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/news" target="_blank" class="btn btn-outline-secondary">
+      🌐 Xem trang tin tức
+    </a>
+    <a href="/admin/news/create" class="btn btn-primary d-inline-flex align-items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+      </svg>
+      Soạn bài viết mới
+    </a>
+  </div>
+</div>
+
+{{!-- Bộ lọc tìm kiếm --}}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="/admin/news" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="searchQuery" class="form-label small fw-semibold">Tìm kiếm</label>
+        <input type="text" class="form-control" id="searchQuery" name="q" value="{{q}}" placeholder="Tiêu đề hoặc nội dung tóm tắt...">
+      </div>
+      <div class="col-md-3">
+        <label for="selectCategory" class="form-label small fw-semibold">Chuyên mục</label>
+        <select class="form-select" id="selectCategory" name="category">
+          <option value="">-- Tất cả chuyên mục --</option>
+          <option value="news" {{#if (eq selectedCategory "news")}}selected{{/if}}>Tin tức & Cẩm nang</option>
+          <option value="promotion" {{#if (eq selectedCategory "promotion")}}selected{{/if}}>Khuyến mãi & Ưu đãi</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label for="selectStatus" class="form-label small fw-semibold">Trạng thái</label>
+        <select class="form-select" id="selectStatus" name="status">
+          <option value="">-- Tất cả --</option>
+          <option value="published" {{#if (eq selectedStatus "published")}}selected{{/if}}>Đã xuất bản</option>
+          <option value="draft" {{#if (eq selectedStatus "draft")}}selected{{/if}}>Bản nháp</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100">Lọc</button>
+        {{#if (or q selectedCategory selectedStatus)}}
+          <a href="/admin/news" class="btn btn-outline-secondary" title="Xóa lọc">✕</a>
+        {{/if}}
+      </div>
+    </form>
+  </div>
+</div>
+
+{{!-- Bảng danh sách bài viết --}}
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 70px;">ID</th>
+          <th>Tiêu đề bài viết</th>
+          <th style="width: 140px;">Chuyên mục</th>
+          <th style="width: 140px;">Ngày đăng</th>
+          <th style="width: 130px;">Trạng thái</th>
+          <th style="width: 150px;" class="text-end">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#if newsList.length}}
+          {{#each newsList}}
+            <tr>
+              <td class="text-muted fw-bold">#{{id}}</td>
+              <td>
+                <div class="fw-bold text-primary fs-6">{{title}}</div>
+                <small class="text-muted font-monospace">/news/{{slug}}</small>
+              </td>
+              <td>
+                {{#if (eq category "promotion")}}
+                  <span class="badge text-bg-danger">🔥 Khuyến mãi</span>
+                {{else}}
+                  <span class="badge text-bg-primary">📰 Tin tức</span>
+                {{/if}}
+              </td>
+              <td class="small text-muted">{{formatDate published_at "date"}}</td>
+              <td>
+                {{#if (eq status "published")}}
+                  <span class="badge text-bg-success">Đã xuất bản</span>
+                {{else}}
+                  <span class="badge text-bg-secondary">Bản nháp</span>
+                {{/if}}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="/news/{{slug}}" target="_blank" class="btn btn-outline-secondary" title="Xem trên web">
+                    👁️
+                  </a>
+                  <a href="/admin/news/{{id}}/edit" class="btn btn-outline-primary" title="Chỉnh sửa">
+                    Sửa
+                  </a>
+                  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteNewsModal{{id}}" title="Xóa">
+                    Xóa
+                  </button>
+                </div>
+
+                {{!-- Modal xóa --}}
+                <div class="modal fade" id="deleteNewsModal{{id}}" tabindex="-1" aria-labelledby="deleteNewsLabel{{id}}" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content text-start">
+                      <div class="modal-header">
+                        <h5 class="modal-title fs-5" id="deleteNewsLabel{{id}}">Xác nhận xóa bài viết</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                      </div>
+                      <div class="modal-body">
+                        Bạn có chắc chắn muốn xóa bài <strong>{{title}}</strong>?
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <form method="post" action="/admin/news/{{id}}/delete">
+                          <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                          <button type="submit" class="btn btn-danger">Xóa bài</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </td>
+            </tr>
+          {{/each}}
+        {{else}}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              Không có bài viết nào.
+            </td>
+          </tr>
+        {{/if}}
+      </tbody>
+    </table>
+  </div>
+
+  {{#if newsList.length}}
+    <div class="card-footer bg-white border-top py-3">
+      {{> pagination pagination=pagination}}
+    </div>
+  {{/if}}
+</div>

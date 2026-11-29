@@ -1,0 +1,131 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">🏢 Quản lý Bến xe</h1>
+    <p class="text-muted mb-0">Quản lý danh mục các bến xe khách trên toàn quốc.</p>
+  </div>
+  <div>
+    <a href="/admin/stations/create" class="btn btn-primary d-inline-flex align-items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
+      </svg>
+      Thêm bến xe mới
+    </a>
+  </div>
+</div>
+
+{{!-- Bộ lọc tìm kiếm --}}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="/admin/stations" class="row g-3 align-items-end">
+      <div class="col-md-5">
+        <label for="searchQuery" class="form-label small fw-semibold">Tìm kiếm</label>
+        <input type="text" class="form-control" id="searchQuery" name="q" value="{{q}}" placeholder="Nhập tên, mã hoặc địa chỉ bến xe...">
+      </div>
+      <div class="col-md-4">
+        <label for="selectProvince" class="form-label small fw-semibold">Tỉnh / Thành phố</label>
+        <select class="form-select" id="selectProvince" name="province">
+          <option value="">-- Tất cả tỉnh thành --</option>
+          {{#each provinces}}
+            <option value="{{this}}" {{#if (eq this ../selectedProvince)}}selected{{/if}}>{{this}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-dark w-100">Tìm kiếm</button>
+        {{#if (or q selectedProvince)}}
+          <a href="/admin/stations" class="btn btn-outline-secondary" title="Xóa bộ lọc">✕</a>
+        {{/if}}
+      </div>
+    </form>
+  </div>
+</div>
+
+{{!-- Bảng danh sách bến xe --}}
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 70px;">ID</th>
+          <th style="width: 140px;">Mã bến</th>
+          <th>Tên bến xe</th>
+          <th>Tỉnh / Thành phố</th>
+          <th>Địa chỉ</th>
+          <th>Số điện thoại</th>
+          <th style="width: 130px;">Trạng thái</th>
+          <th style="width: 140px;" class="text-end">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#if stations.length}}
+          {{#each stations}}
+            <tr>
+              <td class="text-muted fw-bold">#{{id}}</td>
+              <td><span class="badge text-bg-light border font-monospace">{{code}}</span></td>
+              <td class="fw-semibold text-primary">{{name}}</td>
+              <td><span class="badge text-bg-secondary">{{province}}</span></td>
+              <td class="small text-muted">{{address}}</td>
+              <td>{{#if phone}}<a href="tel:{{phone}}" class="text-decoration-none">{{phone}}</a>{{else}}<span class="text-muted">--</span>{{/if}}</td>
+              <td>
+                {{#if (eq status "active")}}
+                  <span class="badge text-bg-success">Hoạt động</span>
+                {{else}}
+                  <span class="badge text-bg-danger">Ngưng hoạt động</span>
+                {{/if}}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="/admin/stations/{{id}}/edit" class="btn btn-outline-primary" title="Chỉnh sửa">
+                    Sửa
+                  </a>
+                  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{id}}" title="Xóa">
+                    Xóa
+                  </button>
+                </div>
+
+                {{!-- Modal xác nhận xóa --}}
+                <div class="modal fade" id="deleteModal{{id}}" tabindex="-1" aria-labelledby="deleteModalLabel{{id}}" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content text-start">
+                      <div class="modal-header">
+                        <h5 class="modal-title fs-5" id="deleteModalLabel{{id}}">Xác nhận xóa bến xe</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                      </div>
+                      <div class="modal-body">
+                        Bạn có chắc chắn muốn xóa bến xe <strong>{{name}}</strong> (Mã: <code>{{code}}</code>)?
+                        <div class="alert alert-warning small mt-3 mb-0">
+                          Lưu ý: Nếu bến xe này đang có tuyến đường liên kết thì hệ thống sẽ không cho phép xóa để bảo đảm toàn vẹn dữ liệu.
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                        <form method="post" action="/admin/stations/{{id}}/delete">
+                          <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                          <button type="submit" class="btn btn-danger">Xóa bến xe</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </td>
+            </tr>
+          {{/each}}
+        {{else}}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <div class="mb-2 fs-3">🔍</div>
+              Không tìm thấy bến xe nào phù hợp với điều kiện tìm kiếm.
+            </td>
+          </tr>
+        {{/if}}
+      </tbody>
+    </table>
+  </div>
+
+  {{#if stations.length}}
+    <div class="card-footer bg-white border-top py-3">
+      {{> pagination pagination=pagination}}
+    </div>
+  {{/if}}
+</div>

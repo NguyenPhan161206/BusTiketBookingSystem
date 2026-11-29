@@ -1,0 +1,84 @@
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">{{#if isEdit}}✏️ Chỉnh sửa bài viết{{else}}✍️ Soạn bài viết mới{{/if}}</h1>
+        <p class="text-muted mb-0">Nội dung tin tức, kinh nghiệm du lịch hoặc chương trình ưu đãi.</p>
+      </div>
+      <a href="/admin/news" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="{{#if isEdit}}/admin/news/{{newsItem.id}}/edit{{else}}/admin/news/create{{/if}}">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+          <div class="row g-3">
+            {{!-- Tiêu đề bài viết --}}
+            <div class="col-12">
+              <label for="title" class="form-label fw-semibold">Tiêu đề bài viết <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-lg" id="title" name="title" value="{{newsItem.title}}" placeholder="VD: Mở bán vé xe Tết Nguyên Đán 2026 với nhiều ưu đãi" required>
+            </div>
+
+            {{!-- Slug đường dẫn --}}
+            <div class="col-md-7">
+              <label for="slug" class="form-label fw-semibold">Đường dẫn tĩnh (Slug)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light font-monospace small">/news/</span>
+                <input type="text" class="form-control font-monospace" id="slug" name="slug" value="{{newsItem.slug}}" placeholder="Để trống sẽ tự động tạo từ tiêu đề">
+              </div>
+            </div>
+
+            {{!-- Chuyên mục --}}
+            <div class="col-md-5">
+              <label for="category" class="form-label fw-semibold">Chuyên mục <span class="text-danger">*</span></label>
+              <select class="form-select" id="category" name="category" required>
+                <option value="news" {{#if (eq newsItem.category "news")}}selected{{/if}}>📰 Tin tức & Cẩm nang du lịch</option>
+                <option value="promotion" {{#if (eq newsItem.category "promotion")}}selected{{/if}}>🔥 Khuyến mãi & Giảm giá vé</option>
+              </select>
+            </div>
+
+            {{!-- Ảnh đại diện thumbnail --}}
+            <div class="col-md-7">
+              <label for="thumbnail" class="form-label fw-semibold">Đường dẫn hình ảnh đại diện (URL / Path)</label>
+              <input type="text" class="form-control" id="thumbnail" name="thumbnail" value="{{newsItem.thumbnail}}" placeholder="VD: /images/news/tet-2026.jpg hoặc link ảnh">
+            </div>
+
+            {{!-- Trạng thái --}}
+            <div class="col-md-5">
+              <label for="status" class="form-label fw-semibold">Trạng thái xuất bản</label>
+              <select class="form-select" id="status" name="status">
+                <option value="published" {{#if (eq newsItem.status "published")}}selected{{/if}}>Công bố ngay (Khách thấy trên web)</option>
+                <option value="draft" {{#if (eq newsItem.status "draft")}}selected{{/if}}>Lưu bản nháp (Ẩn khỏi web)</option>
+              </select>
+            </div>
+
+            {{!-- Tóm tắt ngắn --}}
+            <div class="col-12">
+              <label for="summary" class="form-label fw-semibold">Mô tả ngắn (Tóm tắt hiển thị ở danh sách bài)</label>
+              <textarea class="form-control" id="summary" name="summary" rows="2" placeholder="Tóm tắt 1-2 câu về nội dung bài viết...">{{newsItem.summary}}</textarea>
+            </div>
+
+            {{!-- Nội dung chi tiết --}}
+            <div class="col-12">
+              <label for="content" class="form-label fw-semibold">Nội dung chi tiết bài viết <span class="text-danger">*</span></label>
+              <textarea class="form-control font-monospace" id="content" name="content" rows="10" placeholder="Nhập nội dung bài viết (hỗ trợ định dạng đoạn văn hoặc thẻ HTML: <p>, <h3>, <strong>...)" required>{{newsItem.content}}</textarea>
+              <div class="form-text">Bạn có thể dùng các thẻ HTML cơ bản như &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt; để trình bày bài viết đẹp mắt.</div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/news" class="btn btn-light border">Hủy</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              {{#if isEdit}}Cập nhật bài viết{{else}}Đăng bài viết{{/if}}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

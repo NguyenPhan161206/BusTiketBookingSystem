@@ -1,0 +1,74 @@
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 fw-bold mb-1">➕ Thêm Sơ đồ ghế mới</h1>
+        <p class="text-muted mb-0">Hệ thống hỗ trợ tự động tạo ma trận ghế theo các mẫu xe phổ biến.</p>
+      </div>
+      <a href="/admin/seat-layouts" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách
+      </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" action="/admin/seat-layouts/create">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+          <div class="row g-3">
+            {{!-- Mẫu sơ đồ có sẵn --}}
+            <div class="col-12">
+              <label for="preset" class="form-label fw-semibold">Chọn mẫu cấu hình xe có sẵn <span class="text-danger">*</span></label>
+              <select class="form-select form-select-lg border-primary" id="preset" name="preset" required>
+                <option value="sleeper_36" selected>🛏️ Xe giường nằm 36 chỗ (2 tầng - 3 dãy A01-A18 & B01-B18)</option>
+                <option value="sleeper_40">🛏️ Xe giường nằm 40 chỗ (2 tầng - 3 dãy A01-A20 & B01-B20)</option>
+                <option value="limousine_22">👑 Xe Limousine 22 phòng VIP (2 tầng - 2 dãy VIP-A01 & VIP-B01)</option>
+                <option value="seat_29">💺 Xe ghế ngồi 29 chỗ cao cấp (1 tầng)</option>
+                <option value="custom">⚙️ Tùy chỉnh số lượng chỗ</option>
+              </select>
+              <div class="form-text">Khi chọn mẫu có sẵn, hệ thống sẽ tự động tính toán số hàng, số cột và gán mã ghế chuẩn.</div>
+            </div>
+
+            {{!-- Tên hiển thị --}}
+            <div class="col-12">
+              <label for="name" class="form-label fw-semibold">Tên mẫu sơ đồ ghế (Tùy chọn ghi đè)</label>
+              <input type="text" class="form-control" id="name" name="name" placeholder="Để trống sẽ dùng tên mặc định theo mẫu">
+            </div>
+
+            {{!-- Tùy chỉnh (hiển thị khi chọn custom) --}}
+            <div class="col-md-4">
+              <label for="seat_type" class="form-label fw-semibold">Loại chỗ</label>
+              <select class="form-select" id="seat_type" name="seat_type">
+                <option value="sleeper">Giường nằm</option>
+                <option value="limousine">Limousine VIP</option>
+                <option value="seat">Ghế ngồi</option>
+              </select>
+            </div>
+
+            <div class="col-md-4">
+              <label for="total_seats" class="form-label fw-semibold">Tổng số chỗ</label>
+              <input type="number" class="form-control" id="total_seats" name="total_seats" value="36" min="4" max="80">
+            </div>
+
+            <div class="col-md-4">
+              <label for="total_floors" class="form-label fw-semibold">Số tầng</label>
+              <select class="form-select" id="total_floors" name="total_floors">
+                <option value="1">1 tầng</option>
+                <option value="2" selected>2 tầng</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end gap-2">
+            <a href="/admin/seat-layouts" class="btn btn-light border">Hủy</a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              Tạo sơ đồ ghế
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
