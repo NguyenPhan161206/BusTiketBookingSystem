@@ -239,6 +239,7 @@ function enrichTripForView(trip) {
 
   const isBookable =
     trip.status === 'active' &&
+    (!trip.route_status || trip.route_status === 'active') &&
     Boolean(trip.bus_id) &&
     departureDate !== null &&
     departureDate > now &&

@@ -1,0 +1,28 @@
+.booking-seat-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--seat-columns), minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.booking-seat-cell label {
+  padding-inline: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.booking-seat-cell[data-state='pending'] label {
+  background: var(--bs-warning-bg-subtle);
+  border-color: var(--bs-warning-border-subtle);
+  color: var(--bs-warning-text-emphasis);
+}
+
+.booking-seat-cell[data-state='paid'] label {
+  background: var(--bs-danger-bg-subtle);
+  border-color: var(--bs-danger-border-subtle);
+  color: var(--bs-danger-text-emphasis);
+}
+
+.booking-seat-cell[data-state='unavailable'] label {
+  background: var(--bs-secondary-bg-subtle);
+  border-color: var(--bs-secondary-border-subtle);
+  color: var(--bs-secondary-text-emphasis);
+}

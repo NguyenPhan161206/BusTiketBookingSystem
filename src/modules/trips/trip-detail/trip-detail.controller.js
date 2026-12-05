@@ -1,6 +1,7 @@
 const createError = require('http-errors');
 const Trip = require('../trips/trips.model');
 const TripStop = require('../trips/trip-stops.model');
+const { getOccupiedSeats } = require('../../bookings/booking-availability');
 const { ok } = require('../../../utils/apiResponse');
 const { buildSeatDeckViewModel, enrichTripForView } = require('../utils/trip-formatters');
 
@@ -24,7 +25,11 @@ async function loadPublicTripBundle(req) {
   const stops = await TripStop.getByTripId(tripRaw.id);
   const pickupStops = stops.filter((s) => s.stop_type === 'pickup' || s.stop_type === 'both');
   const dropoffStops = stops.filter((s) => s.stop_type === 'dropoff' || s.stop_type === 'both');
-  const seatDecks = buildSeatDeckViewModel(tripRaw.layout_data);
+  const occupied = await getOccupiedSeats(tripRaw.id);
+  const seatDecks = buildSeatDeckViewModel(
+    tripRaw.layout_data,
+    occupied.map((seat) => seat.seat_code),
+  );
   const trip = enrichTripForView(tripRaw);
 
   return { trip, stops, pickupStops, dropoffStops, seatDecks };

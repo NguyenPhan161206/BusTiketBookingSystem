@@ -194,7 +194,7 @@
                     </div>
                   </div>
                   <div class="d-flex d-md-grid gap-2 mt-2">
-                    <a href="/booking/{{id}}" class="btn btn-primary fw-semibold flex-grow-1">Chọn ghế &amp; Đặt vé</a>
+                    {{#if isBookable}}<a href="/booking/{{id}}" class="btn btn-primary fw-semibold flex-grow-1">Chọn ghế &amp; Đặt vé</a>{{/if}}
                     <a href="/trips/{{id}}" class="btn btn-outline-secondary btn-sm">Xem chi tiết chuyến</a>
                   </div>
                 </div>

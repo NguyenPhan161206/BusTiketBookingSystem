@@ -2,6 +2,8 @@ const db = require('../../../db/knex');
 const { paginate } = require('../../../utils/paginate');
 const { removeVietnameseTones } = require('../utils/trip-formatters');
 
+const { occupiedSeats } = require('../../bookings/booking-availability');
+
 const TABLE = 'trips';
 
 const VN_ACCENT_FROM = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
@@ -48,6 +50,7 @@ function baseTripQuery(knexInstance = db) {
 const BASE_SELECT_COLUMNS = [
   'trips.*',
   'routes.name as route_name',
+  'routes.status as route_status',
   'routes.origin_station_id',
   'routes.destination_station_id',
   'routes.distance_km',
@@ -74,20 +77,18 @@ const BASE_SELECT_COLUMNS = [
 /**
  * Đếm số ghế đã đặt/đang giữ cho danh sách tripIds (an toàn khi bảng của TV4 chưa tạo).
  */
-async function getBookedSeatsMap(tripIds = []) {
+async function getBookedSeatsMap(tripIds = [], connection = db) {
   const map = {};
   if (!tripIds.length) return map;
 
   try {
-    const hasBookings = await db.schema.hasTable('bookings');
+    const hasBookings = await connection.schema.hasTable('bookings');
     if (!hasBookings) return map;
 
-    const hasBookingSeats = await db.schema.hasTable('booking_seats');
+    const hasBookingSeats = await connection.schema.hasTable('booking_seats');
     if (hasBookingSeats) {
-      const rows = await db('booking_seats')
-        .join('bookings', 'booking_seats.booking_id', 'bookings.id')
+      const rows = await occupiedSeats(connection)
         .whereIn('bookings.trip_id', tripIds)
-        .whereIn('bookings.status', ['pending', 'paid'])
         .groupBy('bookings.trip_id')
         .select('bookings.trip_id')
         .count({ total: 'booking_seats.id' });
@@ -98,9 +99,9 @@ async function getBookedSeatsMap(tripIds = []) {
       return map;
     }
 
-    const hasTickets = await db.schema.hasTable('tickets');
+    const hasTickets = await connection.schema.hasTable('tickets');
     if (hasTickets) {
-      const rows = await db('tickets')
+      const rows = await connection('tickets')
         .join('bookings', 'tickets.booking_id', 'bookings.id')
         .whereIn('bookings.trip_id', tripIds)
         .whereIn('bookings.status', ['pending', 'paid'])
@@ -122,9 +123,12 @@ async function getBookedSeatsMap(tripIds = []) {
 /**
  * Gắn số lượng ghế đã đặt vào danh sách chuyến xe.
  */
-async function attachBookedSeatCounts(trips = []) {
+async function attachBookedSeatCounts(trips = [], connection = db) {
   if (!trips.length) return trips;
-  const bookedMap = await getBookedSeatsMap(trips.map((t) => t.id));
+  const bookedMap = await getBookedSeatsMap(
+    trips.map((t) => t.id),
+    connection,
+  );
   return trips.map((t) => ({
     ...t,
     booked_seats: bookedMap[t.id] || 0,
@@ -135,13 +139,13 @@ module.exports = {
   /**
    * Lấy chi tiết 1 chuyến xe kèm tuyến, bến, xe, loại ghế (dùng cho Admin, Detail, TV4/TV5).
    */
-  async findById(id) {
-    const trip = await baseTripQuery()
+  async findById(id, connection = db) {
+    const trip = await baseTripQuery(connection)
       .where('trips.id', Number(id))
       .select(...BASE_SELECT_COLUMNS, 'seat_layouts.layout_data')
       .first();
     if (!trip) return null;
-    const [enriched] = await attachBookedSeatCounts([trip]);
+    const [enriched] = await attachBookedSeatCounts([trip], connection);
     return enriched;
   },
 
@@ -288,7 +292,13 @@ module.exports = {
     }
 
     if (minSeats !== '' && Number(minSeats) > 0) {
-      query = query.whereRaw('COALESCE(seat_layouts.total_seats, 0) >= ?', [Number(minSeats)]);
+      const heldOrSold = occupiedSeats()
+        .whereColumn('bookings.trip_id', 'trips.id')
+        .count('booking_seats.id');
+      query = query.whereRaw('COALESCE(seat_layouts.total_seats, 0) - (?) >= ?', [
+        heldOrSold,
+        Number(minSeats),
+      ]);
     }
 
     switch (sort) {

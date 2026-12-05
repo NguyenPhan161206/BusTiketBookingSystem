@@ -1,0 +1,16 @@
+{{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}
+<h1 class="h3">Thanh toán giả lập</h1>
+<p>Mã đặt chỗ <strong>{{booking.code}}</strong></p>
+<p>{{booking.trip_name}} · {{formatDate booking.departure_time "datetime"}}</p>
+<p>{{booking.pickup_name}} → {{booking.dropoff_name}}</p>
+<ul>
+  {{#each seats}}<li>{{seat_code}} · {{passenger_name}} · {{formatCurrency unit_price}}</li>{{/each}}
+</ul>
+<p>Giữ ghế đến <strong data-hold-until="{{expiresAt}}">{{formatDate booking.hold_expires_at "datetime"}}</strong>.</p>
+<p class="fs-5 fw-semibold">Tổng tiền {{formatCurrency booking.total_amount}}</p>
+<form method="post" action="/payment/{{booking.code}}" class="d-flex flex-wrap gap-2">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <button type="submit" name="outcome" value="success" class="btn btn-primary" data-requires-hold>Thanh toán thành công</button>
+  <button type="submit" name="outcome" value="failure" class="btn btn-outline-secondary" data-requires-hold>Mô phỏng thất bại</button>
+  <a href="/bookings/{{booking.code}}/checkout" class="btn btn-link">Sửa thông tin</a>
+</form>

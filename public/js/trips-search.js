@@ -224,9 +224,11 @@
           ' chỗ trống</div>' +
           '</div>' +
           '<div class="d-flex d-md-grid gap-2 mt-2">' +
-          '<a href="/booking/' +
-          encodeURIComponent(trip.id) +
-          '" class="btn btn-primary fw-semibold flex-grow-1">Chọn ghế &amp; Đặt vé</a>' +
+          (trip.isBookable
+            ? '<a href="/booking/' +
+              encodeURIComponent(trip.id) +
+              '" class="btn btn-primary fw-semibold flex-grow-1">Chọn ghế &amp; Đặt vé</a>'
+            : '') +
           '<a href="/trips/' +
           encodeURIComponent(trip.id) +
           '" class="btn btn-outline-secondary btn-sm">Xem chi tiết chuyến</a>' +

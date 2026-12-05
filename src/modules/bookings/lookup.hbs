@@ -1,0 +1,15 @@
+<h1 class="h3">Tra cứu vé</h1>
+<p>Dùng mã đặt chỗ và email liên hệ trên đơn. Nếu đặt bằng tài khoản, hãy đăng nhập để xem vé.</p>
+{{#if error}}<p class="alert alert-danger" role="alert">{{error}}</p>{{/if}}
+<form method="post" action="/lookup" class="col-md-6">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <div class="mb-3">
+    <label class="form-label" for="lookup-code">Mã đặt chỗ</label>
+    <input class="form-control" id="lookup-code" name="code" maxlength="24" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="lookup-email">Email liên hệ</label>
+    <input class="form-control" id="lookup-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+  </div>
+  <button class="btn btn-primary" type="submit">Tra cứu</button>
+</form>
