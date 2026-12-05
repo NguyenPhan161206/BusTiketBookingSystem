@@ -1,0 +1,116 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">📅 Lập lịch chạy hàng loạt</h1>
+    <p class="text-muted mb-0">
+      Sinh nhiều chuyến xe theo khoảng ngày, thứ trong tuần và khung giờ xuất bến (tự động bỏ qua giờ trùng lịch xe).
+    </p>
+  </div>
+  <a href="/admin/trips" class="btn btn-outline-secondary">&larr; Quay lại danh sách</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form method="post" action="/admin/trips/schedule" id="tripScheduleForm">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="tripRouteSelect" class="form-label fw-semibold">Tuyến xe <span class="text-danger">*</span></label>
+          <select id="tripRouteSelect" name="route_id" class="form-select" required>
+            <option value="">-- Chọn tuyến xe --</option>
+            {{#each routes}}
+              <option value="{{id}}" data-duration="{{duration_minutes}}" data-price="{{base_price}}"
+                {{#if (eq id ../values.route_id)}}selected{{/if}}>
+                {{name}} ({{duration_minutes}} phút · Giá sàn {{formatCurrency base_price}})
+              </option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="tripBusSelect" class="form-label fw-semibold">Xe khách phân công <span class="text-danger">*</span></label>
+          <select id="tripBusSelect" name="bus_id" class="form-select" required>
+            <option value="">-- Chọn xe khách --</option>
+            {{#each buses}}
+              <option value="{{id}}" {{#if (eq id ../values.bus_id)}}selected{{/if}}>
+                {{plate_number}} - {{name}} ({{total_seats}} chỗ)
+              </option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="scheduleStartDate" class="form-label fw-semibold">Từ ngày <span class="text-danger">*</span></label>
+          <input type="date" id="scheduleStartDate" name="start_date" class="form-control"
+            value="{{values.start_date}}" required>
+        </div>
+
+        <div class="col-md-4">
+          <label for="scheduleEndDate" class="form-label fw-semibold">Đến ngày <span class="text-danger">*</span></label>
+          <input type="date" id="scheduleEndDate" name="end_date" class="form-control"
+            value="{{values.end_date}}" required>
+          <div class="form-text">Tối đa 60 ngày cho mỗi lần lập lịch.</div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="tripPriceInput" class="form-label fw-semibold">Giá vé (VND) <span class="text-danger">*</span></label>
+          <input type="number" id="tripPriceInput" name="price" class="form-control"
+            min="1000" step="1000" value="{{values.price}}" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="departureTimesInput" class="form-label fw-semibold">Các khung giờ xuất bến <span class="text-danger">*</span></label>
+          <input type="text" id="departureTimesInput" name="departure_times" class="form-control"
+            value="{{values.departure_times}}" placeholder="07:00, 14:00, 21:00" required>
+          <div class="form-text">Nhập theo định dạng 24h `HH:mm`, cách nhau bởi dấu phẩy.</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label fw-semibold mb-0">Các thứ chạy trong tuần <span class="text-danger">*</span></label>
+            <button type="button" id="toggleAllWeekdaysBtn" class="btn btn-link btn-sm p-0 text-decoration-none">
+              Chọn / Bỏ tất cả
+            </button>
+          </div>
+          <div class="d-flex flex-wrap gap-2 border rounded-3 p-2 bg-light">
+            {{#each weekdayOptions}}
+              <div class="form-check form-check-inline m-0">
+                <input class="form-check-input js-weekday-check" type="checkbox"
+                  id="weekday_{{value}}" name="days_of_week" value="{{value}}"
+                  {{#if checked}}checked{{/if}}>
+                <label class="form-check-label small" for="weekday_{{value}}">{{label}}</label>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label for="scheduleNotes" class="form-label fw-semibold">Ghi chú chung</label>
+          <input type="text" id="scheduleNotes" name="notes" class="form-control"
+            value="{{values.notes}}" placeholder="Ghi chú áp dụng cho các chuyến được tạo...">
+        </div>
+
+        <div class="col-12">
+          <div class="border rounded-3 p-3 bg-light">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="schedulePublishNow" name="publish_now" value="1"
+                {{#if values.publish_now}}checked{{/if}}>
+              <label class="form-check-label fw-semibold text-success" for="schedulePublishNow">
+                Tự động nạp điểm đón/trả mặc định và Mở bán ngay
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">Sinh lịch chạy</button>
+        <a href="/admin/trips" class="btn btn-outline-secondary">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{{#section 'scripts'}}
+  <script src="/js/trips-admin.js"></script>
+{{/section}}

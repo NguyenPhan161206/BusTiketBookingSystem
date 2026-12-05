@@ -1,0 +1,265 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="h3 fw-bold mb-0">Chuyến #{{trip.id}}: {{trip.route_name}}</h1>
+      <span class="badge {{trip.statusMeta.badgeClass}}">{{trip.statusMeta.label}}</span>
+    </div>
+    <p class="text-muted mb-0">
+      {{trip.origin_station_name}} &rarr; {{trip.destination_station_name}} &bull; {{trip.durationText}}
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="/trips/{{trip.id}}" target="_blank" class="btn btn-outline-info">Xem trang khách</a>
+    {{#if trip.canEdit}}
+      <a href="/admin/trips/{{trip.id}}/edit" class="btn btn-outline-primary">Chỉnh sửa chuyến</a>
+    {{/if}}
+    <a href="/admin/trips" class="btn btn-outline-secondary">&larr; Danh sách</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  {{!-- Cột trái: Thông tin & Điểm dừng --}}
+  <div class="col-lg-8">
+    {{!-- Thông tin vận hành --}}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 fw-bold">Thông tin lịch trình &amp; phương tiện</div>
+      <div class="card-body">
+        <div class="row g-3 small">
+          <div class="col-sm-4">
+            <span class="text-muted d-block">Giờ xuất bến</span>
+            <strong class="fs-6">{{formatDate trip.departure_time "datetime"}}</strong>
+          </div>
+          <div class="col-sm-4">
+            <span class="text-muted d-block">Giờ đến dự kiến</span>
+            <strong class="fs-6">{{formatDate trip.arrival_time "datetime"}}</strong>
+          </div>
+          <div class="col-sm-4">
+            <span class="text-muted d-block">Giá vé</span>
+            <strong class="fs-6 text-primary">{{formatCurrency trip.price}}</strong>
+          </div>
+          <div class="col-sm-4">
+            <span class="text-muted d-block">Xe phân công</span>
+            {{#if trip.bus_id}}
+              <strong>{{trip.plate_number}} ({{trip.bus_name}})</strong>
+            {{else}}
+              <span class="badge text-bg-warning">Chưa gán xe</span>
+            {{/if}}
+          </div>
+          <div class="col-sm-4">
+            <span class="text-muted d-block">Loại xe &amp; Sức chứa</span>
+            <strong>{{trip.busTypeLabel}} · {{trip.totalSeats}} chỗ</strong>
+          </div>
+          <div class="col-sm-4">
+            <span class="text-muted d-block">Ghế còn trống</span>
+            <strong class="text-success">{{trip.availableSeats}} / {{trip.totalSeats}}</strong>
+          </div>
+          {{#if trip.notes}}
+            <div class="col-12">
+              <span class="text-muted d-block">Ghi chú</span>
+              <div>{{trip.notes}}</div>
+            </div>
+          {{/if}}
+        </div>
+      </div>
+    </div>
+
+    {{!-- Quản lý điểm đón / trả --}}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-bold">Điểm đón / trả của chuyến ({{stops.length}})</span>
+        <form method="post" action="/admin/trips/{{trip.id}}/stops/auto-populate" class="m-0">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+          <button type="submit" class="btn btn-sm btn-outline-primary">
+            ⚡ Nạp điểm mặc định từ tuyến
+          </button>
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Thứ tự</th>
+              <th>Loại</th>
+              <th>Điểm dừng &amp; Địa chỉ</th>
+              <th>Giờ dự kiến</th>
+              <th>Ghi chú</th>
+              <th class="text-end">Xóa</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#if stops.length}}
+              {{#each stops}}
+                <tr>
+                  <td class="fw-semibold">{{stop_order}}</td>
+                  <td>
+                    <span class="badge {{stopTypeMeta.badgeClass}}">{{stopTypeMeta.label}}</span>
+                  </td>
+                  <td>
+                    <div class="fw-semibold">{{point_name}}</div>
+                    <div class="small text-muted">{{station_name}} · {{point_address}}</div>
+                  </td>
+                  <td>
+                    {{#if scheduled_time}}
+                      {{formatDate scheduled_time "datetime"}}
+                    {{else}}
+                      <span class="text-muted small">-</span>
+                    {{/if}}
+                  </td>
+                  <td class="small text-muted">{{note}}</td>
+                  <td class="text-end">
+                    <form method="post" action="/admin/trips/{{../trip.id}}/stops/{{id}}/delete"
+                      class="d-inline js-confirm-form" data-confirm="Xóa điểm dừng này khỏi chuyến?">
+                      <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">&times;</button>
+                    </form>
+                  </td>
+                </tr>
+              {{/each}}
+            {{else}}
+              <tr>
+                <td colspan="6" class="text-center py-4 text-muted">
+                  Chuyến chưa có điểm dừng. Hãy bấm <strong>Nạp điểm mặc định từ tuyến</strong> hoặc thêm bên dưới.
+                </td>
+              </tr>
+            {{/if}}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-body border-top bg-light">
+        <h3 class="h6 fw-bold mb-3">Thêm điểm dừng thủ công</h3>
+        <form method="post" action="/admin/trips/{{trip.id}}/stops" class="row g-2 align-items-end">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+          <div class="col-md-4">
+            <label for="stopPointSelect" class="form-label small fw-semibold">Điểm đón/trả</label>
+            <select id="stopPointSelect" name="station_point_id" class="form-select form-select-sm" required>
+              <option value="">-- Chọn điểm --</option>
+              {{#each availablePoints}}
+                <option value="{{id}}">[{{stationGroup}}] {{name}}</option>
+              {{/each}}
+            </select>
+          </div>
+          <div class="col-md-2">
+            <label for="stopTypeSelect" class="form-label small fw-semibold">Loại</label>
+            <select id="stopTypeSelect" name="stop_type" class="form-select form-select-sm">
+              <option value="pickup">Điểm đón</option>
+              <option value="dropoff">Điểm trả</option>
+              <option value="both">Đón &amp; Trả</option>
+            </select>
+          </div>
+          <div class="col-md-1">
+            <label for="stopOrderInput" class="form-label small fw-semibold">TT</label>
+            <input type="number" id="stopOrderInput" name="stop_order" class="form-control form-control-sm"
+              min="1" value="{{nextStopOrder}}">
+          </div>
+          <div class="col-md-3">
+            <label for="stopTimeInput" class="form-label small fw-semibold">Giờ dự kiến</label>
+            <input type="datetime-local" id="stopTimeInput" name="scheduled_time"
+              class="form-control form-control-sm" value="{{defaultStopTimeInput}}">
+          </div>
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-sm btn-primary">+ Thêm điểm</button>
+          </div>
+          <div class="col-12">
+            <input type="text" name="note" class="form-control form-control-sm"
+              placeholder="Ghi chú điểm dừng (tùy chọn, vd: Đón tại cổng số 2)">
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {{!-- Xem trước sơ đồ ghế --}}
+    {{#if seatDecks.length}}
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3 fw-bold">Sơ đồ ghế áp dụng ({{trip.layout_name}})</div>
+        <div class="card-body">
+          <div class="row g-3">
+            {{#each seatDecks}}
+              <div class="col-md-6">
+                <div class="border rounded p-3 bg-light">
+                  <div class="small fw-bold text-center mb-2">{{title}}</div>
+                  <div class="row row-cols-{{colsCount}} g-1 text-center">
+                    {{#each seats}}
+                      <div class="col">
+                        <div class="p-1 rounded border small {{#if isVip}}bg-warning-subtle border-warning{{else}}bg-white{{/if}}">
+                          {{code}}
+                        </div>
+                      </div>
+                    {{/each}}
+                  </div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    {{/if}}
+  </div>
+
+  {{!-- Cột phải: Vòng đời chuyến & Điều kiện mở bán --}}
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3 fw-bold">Điều kiện &amp; Vòng đời chuyến</div>
+      <div class="card-body">
+        <ul class="list-unstyled small mb-3 d-flex flex-column gap-2">
+          <li class="d-flex justify-content-between">
+            <span>1. Đã gán xe khách</span>
+            {{#if checklist.hasBus}}
+              <span class="badge text-bg-success">Đạt</span>
+            {{else}}
+              <span class="badge text-bg-warning">Thiếu</span>
+            {{/if}}
+          </li>
+          <li class="d-flex justify-content-between">
+            <span>2. Có điểm đón khách</span>
+            {{#if checklist.hasPickupStop}}
+              <span class="badge text-bg-success">Đạt</span>
+            {{else}}
+              <span class="badge text-bg-warning">Thiếu</span>
+            {{/if}}
+          </li>
+          <li class="d-flex justify-content-between">
+            <span>3. Có điểm trả khách</span>
+            {{#if checklist.hasDropoffStop}}
+              <span class="badge text-bg-success">Đạt</span>
+            {{else}}
+              <span class="badge text-bg-warning">Thiếu</span>
+            {{/if}}
+          </li>
+        </ul>
+
+        {{#if allowedTransitions.length}}
+          <div class="d-flex flex-column gap-2 border-top pt-3">
+            <div class="small text-muted fw-semibold">Chuyển trạng thái tiếp theo:</div>
+            {{#each allowedTransitions}}
+              <form method="post" action="/admin/trips/{{../trip.id}}/status"
+                class="d-grid js-confirm-form" data-confirm="{{confirm}}">
+                <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                <input type="hidden" name="status" value="{{status}}">
+                <button type="submit" class="btn {{btnClass}} fw-semibold">{{label}}</button>
+              </form>
+            {{/each}}
+          </div>
+        {{else}}
+          <div class="alert alert-light border small mb-0">
+            Chuyến đã ở trạng thái kết thúc ({{trip.statusMeta.label}}).
+          </div>
+        {{/if}}
+
+        {{#if trip.canDelete}}
+          <form method="post" action="/admin/trips/{{trip.id}}/delete"
+            class="d-grid mt-3 pt-3 border-top js-confirm-form"
+            data-confirm="Bạn chắc chắn muốn xóa vĩnh viễn chuyến #{{trip.id}}?">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}">
+            <button type="submit" class="btn btn-sm btn-danger">Xóa chuyến xe</button>
+          </form>
+        {{/if}}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{#section 'scripts'}}
+  <script src="/js/trips-admin.js"></script>
+{{/section}}

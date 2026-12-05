@@ -1,0 +1,107 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">
+      {{#if isEdit}}Chỉnh sửa chuyến #{{trip.id}}{{else}}Tạo chuyến xe mới{{/if}}
+    </h1>
+    <p class="text-muted mb-0">Chọn tuyến, xe và khung giờ chạy (hệ thống tự động kiểm tra trùng lịch xe).</p>
+  </div>
+  <a href="{{#if isEdit}}/admin/trips/{{trip.id}}{{else}}/admin/trips{{/if}}" class="btn btn-outline-secondary">
+    &larr; Quay lại
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4">
+    <form method="post" action="{{#if isEdit}}/admin/trips/{{trip.id}}/edit{{else}}/admin/trips/create{{/if}}" id="tripSingleForm">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="tripRouteSelect" class="form-label fw-semibold">Tuyến xe <span class="text-danger">*</span></label>
+          <select id="tripRouteSelect" name="route_id" class="form-select" required>
+            <option value="">-- Chọn tuyến xe --</option>
+            {{#each routes}}
+              <option value="{{id}}"
+                data-duration="{{duration_minutes}}"
+                data-price="{{base_price}}"
+                {{#if (eq id ../trip.route_id)}}selected{{/if}}>
+                {{name}} ({{duration_minutes}} phút · Giá sàn {{formatCurrency base_price}})
+              </option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="tripBusSelect" class="form-label fw-semibold">Xe khách</label>
+          <select id="tripBusSelect" name="bus_id" class="form-select">
+            <option value="">-- Chưa gán xe (lưu Nháp) --</option>
+            {{#each buses}}
+              <option value="{{id}}" {{#if (eq id ../trip.bus_id)}}selected{{/if}}>
+                {{plate_number}} - {{name}} ({{total_seats}} chỗ)
+              </option>
+            {{/each}}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="tripDepartureInput" class="form-label fw-semibold">Giờ xuất bến <span class="text-danger">*</span></label>
+          <input type="datetime-local" id="tripDepartureInput" name="departure_time" class="form-control"
+            value="{{trip.departure_input}}" required>
+        </div>
+
+        <div class="col-md-4">
+          <label for="tripArrivalInput" class="form-label fw-semibold">Giờ đến dự kiến</label>
+          <input type="datetime-local" id="tripArrivalInput" name="arrival_time" class="form-control"
+            value="{{trip.arrival_input}}">
+          <div class="form-text">Để trống sẽ tự tính theo thời lượng tuyến.</div>
+        </div>
+
+        <div class="col-md-4">
+          <label for="tripPriceInput" class="form-label fw-semibold">Giá vé (VND) <span class="text-danger">*</span></label>
+          <input type="number" id="tripPriceInput" name="price" class="form-control"
+            min="1000" step="1000" value="{{trip.price}}" required>
+        </div>
+
+        <div class="col-12">
+          <label for="tripNotesInput" class="form-label fw-semibold">Ghi chú chuyến</label>
+          <textarea id="tripNotesInput" name="notes" rows="3" class="form-control"
+            placeholder="Ví dụ: Có xe trung chuyển nội thành, hỗ trợ hành lý cồng kềnh...">{{trip.notes}}</textarea>
+        </div>
+
+        {{#if (not isEdit)}}
+          <div class="col-12">
+            <div class="border rounded-3 p-3 bg-light d-flex flex-column gap-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="autoPopulateStops" name="auto_populate_stops" value="1"
+                  {{#if trip.auto_populate_stops}}checked{{/if}}>
+                <label class="form-check-label" for="autoPopulateStops">
+                  Tự động nạp các điểm đón/trả mặc định từ bến đi và bến đến của tuyến
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="publishNow" name="publish_now" value="1"
+                  {{#if trip.publish_now}}checked{{/if}}>
+                <label class="form-check-label fw-semibold text-success" for="publishNow">
+                  Mở bán ngay sau khi tạo (yêu cầu đã gán xe và có đủ điểm đón/trả)
+                </label>
+              </div>
+            </div>
+          </div>
+        {{/if}}
+      </div>
+
+      <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+          {{#if isEdit}}Lưu thay đổi{{else}}Tạo chuyến xe{{/if}}
+        </button>
+        <a href="{{#if isEdit}}/admin/trips/{{trip.id}}{{else}}/admin/trips{{/if}}" class="btn btn-outline-secondary">
+          Hủy
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{{#section 'scripts'}}
+  <script src="/js/trips-admin.js"></script>
+{{/section}}

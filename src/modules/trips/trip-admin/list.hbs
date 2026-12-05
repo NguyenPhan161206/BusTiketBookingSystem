@@ -1,0 +1,143 @@
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">🗓️ Quản lý chuyến xe</h1>
+    <p class="text-muted mb-0">Lập lịch chạy, gán phương tiện và quản lý vòng đời mở bán chuyến xe.</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="/admin/trips/schedule" class="btn btn-outline-primary fw-semibold">
+      📅 Lập lịch hàng loạt
+    </a>
+    <a href="/admin/trips/create" class="btn btn-primary fw-semibold">
+      + Tạo chuyến mới
+    </a>
+  </div>
+</div>
+
+{{!-- Bộ lọc Admin --}}
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" action="/admin/trips" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label for="filterRouteId" class="form-label small fw-semibold">Tuyến xe</label>
+        <select id="filterRouteId" name="routeId" class="form-select form-select-sm">
+          <option value="">Tất cả tuyến</option>
+          {{#each routes}}
+            <option value="{{id}}" {{#if (eq id ../filters.routeId)}}selected{{/if}}>{{name}}</option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="filterBusId" class="form-label small fw-semibold">Xe khách</label>
+        <select id="filterBusId" name="busId" class="form-select form-select-sm">
+          <option value="">Tất cả xe</option>
+          {{#each buses}}
+            <option value="{{id}}" {{#if (eq id ../filters.busId)}}selected{{/if}}>{{plate_number}}</option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="filterStatus" class="form-label small fw-semibold">Trạng thái</label>
+        <select id="filterStatus" name="status" class="form-select form-select-sm">
+          <option value="">Tất cả</option>
+          {{#each statuses}}
+            <option value="{{code}}" {{#if (eq code ../filters.status)}}selected{{/if}}>{{shortLabel}}</option>
+          {{/each}}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label for="filterDateFrom" class="form-label small fw-semibold">Từ ngày</label>
+        <input type="date" id="filterDateFrom" name="dateFrom" class="form-control form-control-sm" value="{{filters.dateFrom}}">
+      </div>
+
+      <div class="col-md-2">
+        <label for="filterDateTo" class="form-label small fw-semibold">Đến ngày</label>
+        <input type="date" id="filterDateTo" name="dateTo" class="form-control form-control-sm" value="{{filters.dateTo}}">
+      </div>
+
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary">Lọc</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{{!-- Bảng danh sách chuyến --}}
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Tuyến xe</th>
+          <th>Khởi hành / Dự kiến đến</th>
+          <th>Xe khách</th>
+          <th>Điểm dừng</th>
+          <th>Giá vé</th>
+          <th>Trạng thái</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#if trips.length}}
+          {{#each trips}}
+            <tr>
+              <td class="fw-semibold text-muted">#{{id}}</td>
+              <td>
+                <div class="fw-semibold">{{route_name}}</div>
+                <div class="small text-muted">{{origin_station_name}} &rarr; {{destination_station_name}}</div>
+              </td>
+              <td>
+                <div class="fw-semibold">{{formatDate departure_time "datetime"}}</div>
+                <div class="small text-muted">Đến: {{formatDate arrival_time "datetime"}}</div>
+              </td>
+              <td>
+                {{#if bus_id}}
+                  <div class="fw-semibold font-monospace">{{plate_number}}</div>
+                  <div class="small text-muted">{{busTypeLabel}} · {{totalSeats}} chỗ</div>
+                {{else}}
+                  <span class="badge text-bg-warning">Chưa gán xe</span>
+                {{/if}}
+              </td>
+              <td>
+                <span class="badge text-bg-light border text-dark">{{stops_count}} điểm</span>
+              </td>
+              <td class="fw-semibold text-primary">{{formatCurrency price}}</td>
+              <td>
+                <span class="badge {{statusMeta.badgeClass}}">{{statusMeta.shortLabel}}</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="/admin/trips/{{id}}" class="btn btn-sm btn-outline-primary">Điều hành</a>
+                {{#if canDelete}}
+                  <form method="post" action="/admin/trips/{{id}}/delete" class="d-inline js-confirm-form"
+                    data-confirm="Bạn chắc chắn muốn xóa chuyến #{{id}}?">
+                    <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                  </form>
+                {{/if}}
+              </td>
+            </tr>
+          {{/each}}
+        {{else}}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              Chưa có chuyến xe nào phù hợp bộ lọc.
+            </td>
+          </tr>
+        {{/if}}
+      </tbody>
+    </table>
+  </div>
+
+  {{#if trips.length}}
+    <div class="card-footer bg-white py-3">
+      {{> pagination pagination=pagination}}
+    </div>
+  {{/if}}
+</div>
+
+{{#section 'scripts'}}
+  <script src="/js/trips-admin.js"></script>
+{{/section}}
