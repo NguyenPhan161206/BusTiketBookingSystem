@@ -5,6 +5,8 @@ const Bus = require('../../catalog/buses/buses.model');
 const PickupPoint = require('../../catalog/pickup-points/pickup-points.model');
 const Trip = require('./trips.model');
 const TripStop = require('./trip-stops.model');
+const { cancelForTrip } = require('../../bookings/booking.service');
+const { occupiedBookings } = require('../../bookings/booking-availability');
 const {
   VN_OFFSET,
   addDaysToDateStr,
@@ -204,13 +206,39 @@ module.exports = {
       throw createError(422, 'Chuyến đang mở bán không thể bỏ trống xe khách.');
     }
 
-    return Trip.update(existing.id, {
-      route_id: validated.route.id,
-      bus_id: validated.bus_id,
-      departure_time: validated.departure_time,
-      arrival_time: validated.arrival_time,
-      price: validated.price,
-      notes: validated.notes,
+    return db.transaction(async (trx) => {
+      const current = await trx('trips').where({ id: existing.id }).forUpdate().first();
+      if (!current || current.status !== existing.status) {
+        throw createError(409, 'Trạng thái chuyến vừa thay đổi. Vui lòng tải lại trang.');
+      }
+      const changesItinerary =
+        current.route_id !== validated.route.id ||
+        current.bus_id !== validated.bus_id ||
+        current.departure_time.getTime() !== validated.departure_time.getTime() ||
+        current.arrival_time.getTime() !== validated.arrival_time.getTime();
+      if (
+        changesItinerary &&
+        (await occupiedBookings(trx('bookings').where('trip_id', current.id), new Date()).first(
+          'id',
+        ))
+      ) {
+        throw createError(
+          409,
+          'Chuyến đang có ghế được giữ hoặc đã đặt. Không thể đổi xe, tuyến hoặc giờ chạy.',
+        );
+      }
+      return Trip.update(
+        current.id,
+        {
+          route_id: validated.route.id,
+          bus_id: validated.bus_id,
+          departure_time: validated.departure_time,
+          arrival_time: validated.arrival_time,
+          price: validated.price,
+          notes: validated.notes,
+        },
+        trx,
+      );
     });
   },
 
@@ -258,7 +286,14 @@ module.exports = {
       }
     }
 
-    return Trip.updateStatus(trip.id, nextStatus);
+    return db.transaction(async (trx) => {
+      const current = await trx('trips').where({ id: trip.id }).forUpdate().first();
+      if (!current || current.status !== trip.status) {
+        throw createError(409, 'Trạng thái chuyến vừa thay đổi. Vui lòng tải lại trang.');
+      }
+      if (nextStatus === 'cancelled') await cancelForTrip(trx, trip.id);
+      return Trip.updateStatus(trip.id, nextStatus, trx);
+    });
   },
 
   /**
@@ -476,27 +511,38 @@ module.exports = {
    * Xóa 1 điểm dừng khỏi chuyến xe (kiểm tra an toàn nếu chuyến đang mở bán).
    */
   async removeTripStop(tripId, stopId) {
-    const trip = await Trip.findById(tripId);
-    if (!trip) throw createError(404, 'Không tìm thấy chuyến xe.');
+    return db.transaction(async (trx) => {
+      const trip = await trx('trips').where({ id: tripId }).forUpdate().first();
+      if (!trip) throw createError(404, 'Không tìm thấy chuyến xe.');
 
-    const stop = await TripStop.findById(stopId);
-    if (!stop || stop.trip_id !== trip.id) {
-      throw createError(404, 'Không tìm thấy điểm dừng trên chuyến này.');
-    }
-
-    if (trip.status === 'active') {
-      const counts = await TripStop.countByType(trip.id);
-      const isPickup = stop.stop_type === 'pickup' || stop.stop_type === 'both';
-      const isDropoff = stop.stop_type === 'dropoff' || stop.stop_type === 'both';
-      if ((isPickup && counts.pickupCount <= 1) || (isDropoff && counts.dropoffCount <= 1)) {
-        throw createError(
-          422,
-          'Chuyến đang mở bán phải giữ lại tối thiểu 1 điểm đón và 1 điểm trả.',
-        );
+      const stop = await TripStop.findById(stopId, trx);
+      if (!stop || stop.trip_id !== trip.id) {
+        throw createError(404, 'Không tìm thấy điểm dừng trên chuyến này.');
       }
-    }
 
-    return TripStop.delete(stop.id);
+      const relatedBookings = trx('bookings')
+        .where('trip_id', trip.id)
+        .where((query) => {
+          query.where('pickup_stop_id', stop.id).orWhere('dropoff_stop_id', stop.id);
+        });
+      if (await occupiedBookings(relatedBookings, new Date()).first('id')) {
+        throw createError(409, 'Điểm dừng đã được chọn trong đơn đặt vé còn hiệu lực.');
+      }
+
+      if (trip.status === 'active') {
+        const counts = await TripStop.countByType(trip.id, trx);
+        const isPickup = stop.stop_type === 'pickup' || stop.stop_type === 'both';
+        const isDropoff = stop.stop_type === 'dropoff' || stop.stop_type === 'both';
+        if ((isPickup && counts.pickupCount <= 1) || (isDropoff && counts.dropoffCount <= 1)) {
+          throw createError(
+            422,
+            'Chuyến đang mở bán phải giữ lại tối thiểu 1 điểm đón và 1 điểm trả.',
+          );
+        }
+      }
+
+      return TripStop.delete(stop.id, trx);
+    });
   },
 
   /**
@@ -510,6 +556,9 @@ module.exports = {
       throw createError(422, 'Chỉ có thể xóa chuyến xe ở trạng thái "Nháp" hoặc "Đã hủy".');
     }
 
+    if (await db('bookings').where('trip_id', trip.id).first('id')) {
+      throw createError(409, 'Chuyến đã có lịch sử đặt vé và cần được giữ lại.');
+    }
     return Trip.delete(trip.id);
   },
 };

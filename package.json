@@ -19,6 +19,7 @@
     "migrate:status": "knex migrate:status",
     "seed": "knex seed:run",
     "seed:make": "node scripts/make-db-file.js seed",
+    "test:booking": "node --test test/booking-flow.test.js",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",

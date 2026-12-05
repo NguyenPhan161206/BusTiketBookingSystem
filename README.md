@@ -101,6 +101,14 @@ Nếu `migrate` hoặc `seed` báo lỗi, không chạy tiếp `npm run dev`; s�
 | `npm run lint` / `lint:fix`              | Kiểm tra / sửa lỗi ESLint                      |
 | `npm run format` / `format:check`        | Định dạng / kiểm tra định dạng code (Prettier) |
 
+## Đặt vé và kiểm thử
+
+Mở `/trips`, chọn chuyến và ghế, điền điểm đón/trả và thông tin hành khách, rồi chọn kết quả thanh toán giả lập. Khách vãng lai dùng mã đặt chỗ và email liên hệ tại `/lookup`. Khách đã đăng nhập có thể mở đơn qua lịch sử đặt vé.
+
+Để chạy kiểm thử HTTP với PostgreSQL, đặt `DB_NAME` thành một database riêng có đuôi `_test` và cấu hình kết nối PostgreSQL tương ứng. Chạy `npm run test:booking`. Bộ kiểm thử tự chạy migration, nạp seed khi chưa có chuyến và dọn các đơn/chuyến do kiểm thử tạo.
+
+Lệnh nạp lại seed dành cho database demo chưa có lịch sử đặt vé. Khi đã có đơn đặt vé, server bỏ qua bước nạp seed lúc khởi động để giữ dữ liệu.
+
 ## Cấu trúc thư mục
 
 ```

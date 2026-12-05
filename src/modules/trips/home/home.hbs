@@ -152,7 +152,7 @@
                 </span>
                 <div class="d-flex gap-2">
                   <a href="/trips/{{id}}" class="btn btn-sm btn-outline-primary">Chi tiết</a>
-                  <a href="/booking/{{id}}" class="btn btn-sm btn-primary">Chọn ghế</a>
+                  {{#if isBookable}}<a href="/booking/{{id}}" class="btn btn-sm btn-primary">Chọn ghế</a>{{/if}}
                 </div>
               </div>
             </div>

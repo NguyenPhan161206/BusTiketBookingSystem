@@ -151,6 +151,7 @@
           <div class="d-flex gap-3 small">
             <span><span class="trips-seat-legend bg-primary-subtle border border-primary"></span> Tiêu chuẩn</span>
             <span><span class="trips-seat-legend bg-warning-subtle border border-warning"></span> VIP</span>
+            <span><span class="trips-seat-legend bg-secondary-subtle border border-secondary"></span> Không còn trống</span>
           </div>
         </div>
         <div class="card-body p-4">
@@ -164,8 +165,8 @@
                   <div class="row row-cols-{{colsCount}} g-2 text-center">
                     {{#each seats}}
                       <div class="col">
-                        <div class="p-2 rounded-2 border small fw-semibold {{#if isVip}}bg-warning-subtle border-warning text-warning-emphasis{{else}}bg-primary-subtle border-primary text-primary-emphasis{{/if}}">
-                          {{code}}
+                        <div class="p-2 rounded-2 border small fw-semibold {{#if isBooked}}bg-secondary-subtle border-secondary text-secondary-emphasis{{else}}{{#if isVip}}bg-warning-subtle border-warning text-warning-emphasis{{else}}bg-primary-subtle border-primary text-primary-emphasis{{/if}}{{/if}}">
+                          {{code}}{{#if isBooked}} <span class="visually-hidden">(Không còn trống)</span>{{/if}}
                         </div>
                       </div>
                     {{/each}}

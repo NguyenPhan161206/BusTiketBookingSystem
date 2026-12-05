@@ -1,6 +1,7 @@
 const User = require('../users/users.model');
 const { hashPassword, verifyPassword } = require('../utils/password');
 const db = require('../../../db/knex');
+const { expireForUser } = require('../../bookings/booking.service');
 
 module.exports = {
   async showProfile(req, res) {
@@ -68,19 +69,9 @@ module.exports = {
   },
 
   async bookingHistory(req, res) {
-    let bookings = [];
-
-    // Kiểm tra xem bảng bookings (do TV4 phụ trách) đã tồn tại hay chưa
-    try {
-      const hasTable = await db.schema.hasTable('bookings');
-      if (hasTable) {
-        bookings = await db('bookings')
-          .where({ user_id: req.session.user.id })
-          .orderBy('created_at', 'desc');
-      }
-    } catch {
-      bookings = [];
-    }
+    const userId = req.session.user.id;
+    await expireForUser(userId);
+    const bookings = await db('bookings').where({ user_id: userId }).orderBy('created_at', 'desc');
 
     return res.render('auth/profile/history', {
       title: 'Lịch sử đặt vé',

@@ -1,0 +1,55 @@
+{{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}
+<h1 class="h3">Thông tin đặt vé</h1>
+<p>{{booking.trip_name}} · {{formatDate booking.departure_time "datetime"}}</p>
+<p>Giữ ghế đến <strong data-hold-until="{{expiresAt}}">{{formatDate booking.hold_expires_at "datetime"}}</strong>.</p>
+{{#if error}}<p class="alert alert-danger" role="alert">{{error}}</p>{{/if}}
+
+<form class="row g-3" method="post" action="/bookings/{{booking.code}}/checkout">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <div class="col-md-6">
+    <label class="form-label" for="pickup">Điểm đón</label>
+    <select class="form-select" id="pickup" name="pickupStopId" required>
+      <option value="">Chọn điểm đón</option>
+      {{#each pickupStops}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{point_name}} · {{point_address}}</option>{{/each}}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label" for="dropoff">Điểm trả</label>
+    <select class="form-select" id="dropoff" name="dropoffStopId" required>
+      <option value="">Chọn điểm trả</option>
+      {{#each dropoffStops}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{point_name}} · {{point_address}}</option>{{/each}}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="contact-name">Họ tên liên hệ</label>
+    <input class="form-control" id="contact-name" name="contactName" value="{{contactName}}"
+           maxlength="120" autocomplete="name" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="contact-email">Email liên hệ</label>
+    <input class="form-control" id="contact-email" name="contactEmail" value="{{contactEmail}}"
+           type="email" maxlength="254" autocomplete="email" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label" for="contact-phone">Số điện thoại</label>
+    <input class="form-control" id="contact-phone" name="contactPhone" value="{{contactPhone}}"
+           type="tel" maxlength="24" autocomplete="tel" required>
+  </div>
+  <fieldset class="col-12">
+    <legend class="h5">Hành khách</legend>
+    <div class="row g-3">
+      {{#each seats}}
+        <div class="col-md-6">
+          <label class="form-label" for="passenger-{{id}}">Họ tên hành khách ghế {{seat_code}}</label>
+          <input class="form-control" id="passenger-{{id}}" name="passengerNames"
+                 value="{{passenger}}" maxlength="120" required>
+        </div>
+      {{/each}}
+    </div>
+  </fieldset>
+  <div class="col-12">
+    <p class="fw-semibold">Tổng tiền {{formatCurrency booking.total_amount}}</p>
+    <button class="btn btn-primary" type="submit" data-requires-hold>Tiếp tục thanh toán</button>
+    <a class="btn btn-outline-secondary" href="/bookings/{{booking.code}}">Xem đơn đặt vé</a>
+  </div>
+</form>
