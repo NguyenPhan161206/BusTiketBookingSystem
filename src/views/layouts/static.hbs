@@ -29,7 +29,9 @@
 
       <div class="flex items-center gap-3">
         {{#if currentUser}}
-          <a href="/admin" class="text-sm font-medium text-slate-700 hover:text-blue-600 transition">Quản trị</a>
+          {{#if (eq currentUser.role "admin")}}
+            <a href="/admin" class="text-sm font-medium text-slate-700 hover:text-blue-600 transition">Quản trị</a>
+          {{/if}}
         {{else}}
           <a href="/auth/login" class="text-sm font-medium text-slate-700 hover:text-blue-600 transition">Đăng nhập</a>
         {{/if}}

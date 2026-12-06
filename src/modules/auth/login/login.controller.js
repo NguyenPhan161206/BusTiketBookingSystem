@@ -73,6 +73,10 @@ module.exports = {
 
       req.flash('success', `Chào mừng trở lại, ${user.full_name}!`);
 
+      if (user.role === 'staff') {
+        return res.redirect('/');
+      }
+
       if (returnTo) {
         return res.redirect(returnTo);
       }
