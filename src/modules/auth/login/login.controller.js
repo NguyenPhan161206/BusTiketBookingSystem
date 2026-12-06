@@ -81,10 +81,6 @@ module.exports = {
         return res.redirect('/admin');
       }
 
-      if (user.role === 'staff') {
-        return res.redirect('/staff');
-      }
-
       return res.redirect('/');
     });
   },

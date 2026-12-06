@@ -12,6 +12,7 @@
  * 8. static-pages: Trang tĩnh với Tailwind CSS (/pages/*)
  */
 const express = require('express');
+const { requireRole } = require('../../middlewares/auth');
 
 const router = express.Router();
 
@@ -40,7 +41,7 @@ router.use(require('./faqs/faqs.routes'));
 router.use(require('./static-pages/static-pages.routes'));
 
 // Fallback: khi vào /admin thì chuyển hướng vào /admin/stations
-router.get('/admin', (_req, res) => {
+router.get('/admin', requireRole('admin'), (_req, res) => {
   res.redirect('/admin/stations');
 });
 

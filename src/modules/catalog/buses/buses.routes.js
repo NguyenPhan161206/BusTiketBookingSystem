@@ -19,11 +19,15 @@ router.post('/admin/buses/:id/delete', requireRole('admin'), controller.delete);
  * /api/buses:
  *   get:
  *     tags: [Catalog]
- *     summary: Lấy danh sách xe khách đang hoạt động (dùng cho TV3 gán xe vào chuyến)
+ *     summary: Lấy danh sách xe khách đang hoạt động để quản trị viên gán xe vào chuyến
  *     responses:
  *       200:
  *         description: Danh sách xe
+ *       401:
+ *         description: Chưa đăng nhập
+ *       403:
+ *         description: Không có quyền quản trị
  */
-router.get('/api/buses', controller.apiList);
+router.get('/api/buses', requireRole('admin'), controller.apiList);
 
 module.exports = router;

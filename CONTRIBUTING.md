@@ -213,7 +213,8 @@ router.get('/api/trips/search', controller.search);
 - Khi đăng nhập, TV1 đặt: `req.session.user = { id, fullName, email, role }`, `role ∈ customer | staff | admin`.
 - Các module khác chỉ đọc `req.session.user` (server) hoặc `currentUser` (view).
 - Bảo vệ route bằng `requireAuth` và `requireRole('admin')`, `requireRole('staff', 'admin')` từ `src/middlewares/auth.js`.
-  Hiện là **stub cho qua tất cả** - cứ gắn vào route ngay, khi TV1 hoàn thiện sẽ tự có hiệu lực.
+- Module `auth` đồng bộ vai trò theo dữ liệu hiện tại trước khi xử lý route. Phiên của tài khoản bị
+  khóa, bị xóa hoặc chưa xác thực email sẽ mất trạng thái đăng nhập ở yêu cầu tiếp theo.
 
 ## 9. CSDL: migration & seed
 
