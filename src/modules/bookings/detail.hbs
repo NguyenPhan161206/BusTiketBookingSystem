@@ -1,0 +1,34 @@
+{{#if canContinue}}{{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}{{/if}}
+<h1 class="h3">Chi tiết đặt vé</h1>
+<p class="text-break">Mã đặt chỗ <strong>{{booking.code}}</strong></p>
+<p class="fw-semibold">{{statusLabel}}</p>
+<dl class="row">
+  <dt class="col-sm-3">Chuyến xe</dt><dd class="col-sm-9">{{booking.trip_name}}</dd>
+  <dt class="col-sm-3">Giờ khởi hành</dt><dd class="col-sm-9">{{formatDate trip.departure_time "datetime"}}</dd>
+  {{#if booking.contact_name}}
+    <dt class="col-sm-3">Điểm đón và trả</dt><dd class="col-sm-9">{{booking.pickup_name}} → {{booking.dropoff_name}}</dd>
+    <dt class="col-sm-3">Liên hệ</dt><dd class="col-sm-9">{{booking.contact_name}} · {{booking.contact_email}} · {{booking.contact_phone}}</dd>
+  {{/if}}
+  <dt class="col-sm-3">Tổng tiền</dt><dd class="col-sm-9">{{formatCurrency booking.total_amount}}</dd>
+  {{#if refund}}<dt class="col-sm-3">Hoàn tiền giả lập</dt><dd class="col-sm-9">{{formatCurrency refund.amount}}</dd>{{/if}}
+</dl>
+<h2 class="h5">Ghế đã chọn</h2>
+<ul>
+  {{#each seats}}<li>{{seat_code}}{{#if passenger_name}} · {{passenger_name}}{{/if}}</li>{{/each}}
+</ul>
+{{#if canContinue}}
+  <p>Giữ ghế đến <strong data-hold-until="{{expiresAt}}">{{formatDate booking.hold_expires_at "datetime"}}</strong>.</p>
+  <a class="btn btn-primary mb-2" href="/bookings/{{booking.code}}/checkout">Tiếp tục đặt vé</a>
+{{/if}}
+{{#if canCancel}}
+  <details class="mb-3">
+    <summary class="text-danger">Hủy vé</summary>
+    <form method="post" action="/bookings/{{booking.code}}/cancel" class="mt-2">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <button type="submit" class="btn btn-outline-danger">Xác nhận hủy vé</button>
+    </form>
+  </details>
+{{else}}
+  {{#if (eq booking.status "paid")}}<p>Vé đã thanh toán được hủy trước giờ khởi hành ít nhất 24 giờ.</p>{{/if}}
+{{/if}}
+<a href="/trips">Tìm chuyến khác</a>

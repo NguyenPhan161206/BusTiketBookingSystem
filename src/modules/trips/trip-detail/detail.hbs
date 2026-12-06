@@ -1,0 +1,246 @@
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+    <li class="breadcrumb-item"><a href="/trips">Tìm chuyến</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{trip.route_name}}</li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  {{!-- Cột thông tin chi tiết chuyến --}}
+  <div class="col-lg-8">
+    {{!-- Thẻ tóm tắt hành trình --}}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+          <div>
+            <span class="badge {{trip.statusMeta.badgeClass}} me-2">{{trip.statusMeta.label}}</span>
+            <span class="badge text-bg-light border text-dark">{{trip.busTypeLabel}}</span>
+          </div>
+          <span class="small text-muted">Mã chuyến #{{trip.id}}</span>
+        </div>
+
+        <h1 class="h3 fw-bold mb-3">{{trip.route_name}}</h1>
+
+        <div class="row align-items-center g-3 bg-light rounded-3 p-3 mb-3">
+          <div class="col-sm-4">
+            <div class="small text-muted">Khởi hành</div>
+            <div class="fs-4 fw-bold text-primary">{{formatDate trip.departure_time "time"}}</div>
+            <div class="small fw-semibold">{{formatDate trip.departure_time "date"}}</div>
+            <div class="small text-muted">{{trip.origin_station_name}}</div>
+          </div>
+          <div class="col-sm-4 text-sm-center">
+            <div class="small text-muted mb-1">{{trip.durationText}}</div>
+            <div class="trips-timeline-bar"></div>
+            <div class="small text-muted mt-1">{{trip.distance_km}} km</div>
+          </div>
+          <div class="col-sm-4 text-sm-end">
+            <div class="small text-muted">Đến dự kiến</div>
+            <div class="fs-4 fw-bold">{{formatDate trip.arrival_time "time"}}</div>
+            <div class="small fw-semibold">{{formatDate trip.arrival_time "date"}}</div>
+            <div class="small text-muted">{{trip.destination_station_name}}</div>
+          </div>
+        </div>
+
+        {{#if trip.notes}}
+          <div class="alert alert-info small mb-0">
+            <strong>Lưu ý nhà xe:</strong> {{trip.notes}}
+          </div>
+        {{/if}}
+      </div>
+    </div>
+
+    {{!-- Lộ trình điểm đón & điểm trả --}}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h5 fw-bold mb-0">Lộ trình điểm đón &amp; điểm trả</h2>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <h3 class="h6 fw-bold text-primary mb-3">Điểm đón khách ({{trip.origin_province}})</h3>
+            {{#if pickupStops.length}}
+              <ul class="trips-stop-timeline list-unstyled mb-0">
+                {{#each pickupStops}}
+                  <li class="trips-stop-item pb-3">
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                      <strong class="small">{{point_name}}</strong>
+                      {{#if scheduled_time}}
+                        <span class="badge text-bg-primary-subtle text-primary">{{formatDate scheduled_time "time"}}</span>
+                      {{/if}}
+                    </div>
+                    <div class="small text-muted">{{point_address}}</div>
+                    {{#if note}}
+                      <div class="small text-secondary fst-italic">{{note}}</div>
+                    {{/if}}
+                  </li>
+                {{/each}}
+              </ul>
+            {{else}}
+              <p class="small text-muted mb-0">Đón tại {{trip.origin_station_name}} ({{trip.origin_address}}).</p>
+            {{/if}}
+          </div>
+
+          <div class="col-md-6">
+            <h3 class="h6 fw-bold text-success mb-3">Điểm trả khách ({{trip.destination_province}})</h3>
+            {{#if dropoffStops.length}}
+              <ul class="trips-stop-timeline list-unstyled mb-0">
+                {{#each dropoffStops}}
+                  <li class="trips-stop-item trips-stop-item-end pb-3">
+                    <div class="d-flex justify-content-between align-items-baseline gap-2">
+                      <strong class="small">{{point_name}}</strong>
+                      {{#if scheduled_time}}
+                        <span class="badge text-bg-success-subtle text-success">{{formatDate scheduled_time "time"}}</span>
+                      {{/if}}
+                    </div>
+                    <div class="small text-muted">{{point_address}}</div>
+                    {{#if note}}
+                      <div class="small text-secondary fst-italic">{{note}}</div>
+                    {{/if}}
+                  </li>
+                {{/each}}
+              </ul>
+            {{else}}
+              <p class="small text-muted mb-0">Trả tại {{trip.destination_station_name}} ({{trip.destination_address}}).</p>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{!-- Thông tin xe & Tiện ích --}}
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h5 fw-bold mb-0">Thông tin xe &amp; Tiện ích</h2>
+      </div>
+      <div class="card-body p-4">
+        {{#if trip.bus_id}}
+          <div class="row g-3 mb-3 small">
+            <div class="col-sm-4">
+              <span class="text-muted d-block">Phương tiện</span>
+              <strong>{{trip.bus_name}}</strong>
+            </div>
+            <div class="col-sm-4">
+              <span class="text-muted d-block">Biển số</span>
+              <strong class="font-monospace">{{trip.plate_number}}</strong>
+            </div>
+            <div class="col-sm-4">
+              <span class="text-muted d-block">Sơ đồ</span>
+              <strong>{{trip.layout_name}} ({{trip.totalSeats}} chỗ)</strong>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            {{#each trip.amenitiesList}}
+              <span class="badge rounded-pill text-bg-light border text-dark py-2 px-3 fw-normal">
+                {{icon}} {{label}}
+              </span>
+            {{/each}}
+          </div>
+        {{else}}
+          <p class="text-muted mb-0">Chuyến xe đang chờ gán phương tiện.</p>
+        {{/if}}
+      </div>
+    </div>
+
+    {{!-- Xem trước sơ đồ ghế --}}
+    {{#if seatDecks.length}}
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h2 class="h5 fw-bold mb-0">Xem trước sơ đồ ghế</h2>
+          <div class="d-flex gap-3 small">
+            <span><span class="trips-seat-legend bg-primary-subtle border border-primary"></span> Tiêu chuẩn</span>
+            <span><span class="trips-seat-legend bg-warning-subtle border border-warning"></span> VIP</span>
+            <span><span class="trips-seat-legend bg-secondary-subtle border border-secondary"></span> Không còn trống</span>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-4">
+            {{#each seatDecks}}
+              <div class="col-md-6">
+                <div class="border rounded-3 p-3 bg-light h-100">
+                  <div class="fw-bold text-center small text-uppercase mb-3 pb-2 border-bottom">
+                    {{title}}
+                  </div>
+                  <div class="row row-cols-{{colsCount}} g-2 text-center">
+                    {{#each seats}}
+                      <div class="col">
+                        <div class="p-2 rounded-2 border small fw-semibold {{#if isBooked}}bg-secondary-subtle border-secondary text-secondary-emphasis{{else}}{{#if isVip}}bg-warning-subtle border-warning text-warning-emphasis{{else}}bg-primary-subtle border-primary text-primary-emphasis{{/if}}{{/if}}">
+                          {{code}}{{#if isBooked}} <span class="visually-hidden">(Không còn trống)</span>{{/if}}
+                        </div>
+                      </div>
+                    {{/each}}
+                  </div>
+                </div>
+              </div>
+            {{/each}}
+          </div>
+        </div>
+      </div>
+    {{/if}}
+
+    {{!-- Chính sách vé --}}
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-header bg-white border-bottom py-3">
+        <h2 class="h5 fw-bold mb-0">Chính sách hành khách</h2>
+      </div>
+      <div class="card-body p-4 small text-muted">
+        <ul class="mb-0 d-flex flex-column gap-2">
+          <li>Vui lòng có mặt tại điểm đón trước giờ khởi hành tối thiểu <strong>30 phút</strong>.</li>
+          <li>Hành lý miễn cước tối đa <strong>20kg</strong> cho mỗi vé; không mang chất dễ cháy nổ.</li>
+          <li>Hỗ trợ hủy vé theo chính sách trước giờ khởi hành ít nhất <strong>24 giờ</strong>.</li>
+          <li>Xem thêm quy định chi tiết tại <a href="/pages/faq">Hỏi đáp (FAQ)</a> và <a href="/pages/terms">Điều khoản sử dụng</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {{!-- Sidebar đặt vé bên phải --}}
+  <aside class="col-lg-4">
+    <div class="card border-0 shadow-sm rounded-4 sticky-lg-top" style="top: 84px;">
+      <div class="card-body p-4">
+        <div class="small text-muted mb-1">Giá vé mỗi chỗ</div>
+        <div class="display-6 fw-bold text-primary mb-3">{{formatCurrency trip.price}}</div>
+
+        <ul class="list-unstyled small border-top border-bottom py-3 mb-4 d-flex flex-column gap-2">
+          <li class="d-flex justify-content-between">
+            <span class="text-muted">Ngày khởi hành</span>
+            <strong>{{formatDate trip.departure_time "date"}}</strong>
+          </li>
+          <li class="d-flex justify-content-between">
+            <span class="text-muted">Giờ xuất bến</span>
+            <strong>{{formatDate trip.departure_time "time"}}</strong>
+          </li>
+          <li class="d-flex justify-content-between">
+            <span class="text-muted">Loại xe</span>
+            <strong>{{trip.busTypeLabel}}</strong>
+          </li>
+          <li class="d-flex justify-content-between">
+            <span class="text-muted">Số chỗ còn trống</span>
+            <strong class="text-success">{{trip.availableSeats}} / {{trip.totalSeats}} chỗ</strong>
+          </li>
+        </ul>
+
+        {{#if trip.isBookable}}
+          <div class="d-grid gap-2">
+            <a href="/booking/{{trip.id}}" class="btn btn-primary btn-lg fw-semibold">
+              Chọn ghế &amp; Đặt vé
+            </a>
+            <a href="/trips" class="btn btn-outline-secondary">Tìm chuyến khác</a>
+          </div>
+        {{else}}
+          <div class="alert alert-warning small mb-3">
+            {{#if trip.isPastDeparture}}
+              Chuyến xe này đã qua giờ khởi hành và không còn nhận đặt vé trực tuyến.
+            {{else}}
+              Chuyến xe hiện không ở trạng thái mở bán ({{trip.statusMeta.label}}).
+            {{/if}}
+          </div>
+          <div class="d-grid">
+            <a href="/trips" class="btn btn-primary">Tìm chuyến khác</a>
+          </div>
+        {{/if}}
+      </div>
+    </div>
+  </aside>
+</div>

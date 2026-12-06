@@ -1,0 +1,239 @@
+{{#section 'head'}}
+  <link rel="stylesheet" href="/vendor/algolia-autocomplete-theme/theme.min.css">
+{{/section}}
+
+{{!-- Hero & Khung tìm kiếm chuyến xe --}}
+<section class="home-hero rounded-4 p-4 p-md-5 mb-5 text-white shadow-sm">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-6">
+      <span class="badge rounded-pill text-bg-light text-primary fw-semibold mb-3">
+        Bus Ticket · Đặt vé xe liên tỉnh
+      </span>
+      <h1 class="display-5 fw-bold mb-3">Đặt vé xe dễ dàng, hành trình trọn vẹn.</h1>
+      <p class="lead text-white-50 mb-4">
+        Tìm kiếm hàng trăm chuyến xe chất lượng cao mỗi ngày, xem trước sơ đồ giường nằm trực quan,
+        giữ chỗ tức thì và nhận vé điện tử qua email.
+      </p>
+      <div class="d-flex flex-wrap gap-3 small">
+        <span class="d-inline-flex align-items-center gap-1">✓ Giá vé niêm yết</span>
+        <span class="d-inline-flex align-items-center gap-1">✓ Chọn ghế trực quan</span>
+        <span class="d-inline-flex align-items-center gap-1">✓ Hỗ trợ 24/7</span>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-lg rounded-4 text-dark">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3">Tìm chuyến xe</h2>
+          <form method="get" action="/trips" id="homeSearchForm">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-sm-5">
+                <label class="form-label small fw-semibold text-secondary mb-1">Điểm đi</label>
+                <div id="homeFromAutocomplete" class="trips-autocomplete-box"></div>
+                <input type="hidden" name="from" id="homeFromValue">
+              </div>
+
+              <div class="col-12 col-sm-2 d-flex justify-content-center">
+                <button type="button" id="homeSwapLocationsBtn"
+                  class="btn btn-outline-secondary rounded-circle trips-swap-btn"
+                  title="Đổi điểm đi và điểm đến" aria-label="Đổi điểm đi và điểm đến">
+                  ⇄
+                </button>
+              </div>
+
+              <div class="col-12 col-sm-5">
+                <label class="form-label small fw-semibold text-secondary mb-1">Điểm đến</label>
+                <div id="homeToAutocomplete" class="trips-autocomplete-box"></div>
+                <input type="hidden" name="to" id="homeToValue">
+              </div>
+
+              <div class="col-12 col-sm-6">
+                <label for="homeDateInput" class="form-label small fw-semibold text-secondary mb-1">Ngày khởi hành</label>
+                <input type="date" class="form-control" id="homeDateInput" name="date"
+                  value="{{todayDate}}" min="{{todayDate}}">
+              </div>
+
+              <div class="col-12 col-sm-6 d-grid">
+                <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                  Tìm chuyến xe
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{!-- Tuyến đường phổ biến --}}
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+      <div class="small text-uppercase text-primary fw-semibold">Gợi ý hành trình</div>
+      <h2 class="h3 fw-bold mb-0">Tuyến xe phổ biến</h2>
+    </div>
+    <a href="/trips" class="btn btn-sm btn-outline-primary">Xem tất cả chuyến &rarr;</a>
+  </div>
+
+  {{#if popularRoutes.length}}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+      {{#each popularRoutes}}
+        <div class="col">
+          <a href="/trips?from={{origin_province}}&to={{destination_province}}"
+            class="card h-100 border-0 shadow-sm rounded-4 text-decoration-none text-dark trips-route-card">
+            <div class="card-body p-4 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                  <h3 class="h5 fw-bold mb-0">{{name}}</h3>
+                  <span class="badge text-bg-primary-subtle text-primary">{{upcoming_trips_count}} chuyến</span>
+                </div>
+                <p class="small text-muted mb-3">
+                  {{origin_station_name}} &rarr; {{destination_station_name}}
+                </p>
+              </div>
+              <div class="d-flex justify-content-between align-items-center border-top pt-3 small">
+                <span class="text-muted">{{distance_km}} km · {{durationText}}</span>
+                <span class="fw-bold text-primary fs-6">Từ {{formatCurrency min_price}}</span>
+              </div>
+            </div>
+          </a>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="alert alert-light border text-muted">Hiện chưa có tuyến xe nào được mở bán.</div>
+  {{/if}}
+</section>
+
+{{!-- Chuyến sắp khởi hành --}}
+<section class="mb-5">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+    <div>
+      <div class="small text-uppercase text-primary fw-semibold">Khởi hành sớm</div>
+      <h2 class="h3 fw-bold mb-0">Chuyến xe sắp chạy</h2>
+    </div>
+    <a href="/trips?date={{todayDate}}" class="btn btn-sm btn-outline-secondary">Tìm theo ngày hôm nay</a>
+  </div>
+
+  {{#if upcomingTrips.length}}
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+      {{#each upcomingTrips}}
+        <div class="col">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <span class="badge text-bg-light border text-dark me-1">{{busTypeLabel}}</span>
+                  <span class="small text-muted">{{formatDate departure_time "date"}}</span>
+                </div>
+                <span class="fw-bold text-primary fs-5">{{formatCurrency price}}</span>
+              </div>
+
+              <h3 class="h5 fw-bold mb-2">{{route_name}}</h3>
+
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div>
+                  <div class="fw-bold fs-5">{{formatDate departure_time "time"}}</div>
+                  <div class="small text-muted">{{origin_station_name}}</div>
+                </div>
+                <div class="flex-grow-1 text-center small text-muted border-bottom pb-1">
+                  {{durationText}}
+                </div>
+                <div class="text-end">
+                  <div class="fw-bold fs-5">{{formatDate arrival_time "time"}}</div>
+                  <div class="small text-muted">{{destination_station_name}}</div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="small text-success fw-semibold">
+                  Còn {{availableSeats}}/{{totalSeats}} chỗ trống
+                </span>
+                <div class="d-flex gap-2">
+                  <a href="/trips/{{id}}" class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                  {{#if isBookable}}<a href="/booking/{{id}}" class="btn btn-sm btn-primary">Chọn ghế</a>{{/if}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="alert alert-light border text-muted">
+      Hiện chưa có chuyến xe sắp khởi hành. Vui lòng thử tìm kiếm ngày khác.
+    </div>
+  {{/if}}
+</section>
+
+{{!-- Ưu điểm dịch vụ --}}
+<section class="mb-5">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <article class="home-feature-card h-100 rounded-4 border bg-white p-4">
+        <span class="home-feature-number d-inline-flex align-items-center justify-content-center rounded-3 mb-3">01</span>
+        <h3 class="h5 fw-bold">Tìm kiếm thông minh</h3>
+        <p class="text-body-secondary mb-0">
+          Gợi ý điểm đi, điểm đến tức thì và lọc nhanh theo khung giờ, loại xe giường nằm hoặc Limousine VIP.
+        </p>
+      </article>
+    </div>
+    <div class="col-md-4">
+      <article class="home-feature-card h-100 rounded-4 border bg-white p-4">
+        <span class="home-feature-number d-inline-flex align-items-center justify-content-center rounded-3 mb-3">02</span>
+        <h3 class="h5 fw-bold">Chủ động chọn vị trí</h3>
+        <p class="text-body-secondary mb-0">
+          Xem trước sơ đồ giường theo từng tầng, điểm đón trả rõ ràng theo thời gian thực trước khi đặt vé.
+        </p>
+      </article>
+    </div>
+    <div class="col-md-4">
+      <article class="home-feature-card h-100 rounded-4 border bg-white p-4">
+        <span class="home-feature-number d-inline-flex align-items-center justify-content-center rounded-3 mb-3">03</span>
+        <h3 class="h5 fw-bold">Đặt vé không cần tài khoản</h3>
+        <p class="text-body-secondary mb-0">
+          Hỗ trợ khách vãng lai thanh toán nhanh, nhận vé điện tử qua email và tra cứu dễ dàng bằng mã đặt chỗ.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{{!-- Tin tức & Khuyến mãi mới nhất --}}
+{{#if latestNews.length}}
+  <section class="mb-4">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+      <div>
+        <div class="small text-uppercase text-primary fw-semibold">Cập nhật mới</div>
+        <h2 class="h3 fw-bold mb-0">Tin tức &amp; Khuyến mãi</h2>
+      </div>
+      <a href="/news" class="btn btn-sm btn-outline-primary">Xem tất cả tin &rarr;</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+      {{#each latestNews}}
+        <div class="col">
+          <div class="card h-100 border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-2 small">
+                <span class="badge {{#if (eq category "promotion")}}text-bg-danger{{else}}text-bg-primary{{/if}}">
+                  {{#if (eq category "promotion")}}Ưu đãi{{else}}Tin tức{{/if}}
+                </span>
+                <span class="text-muted">{{formatDate published_at "date"}}</span>
+              </div>
+              <h3 class="h6 fw-bold mb-2">
+                <a href="/news/{{slug}}" class="text-decoration-none text-dark stretched-link">{{title}}</a>
+              </h3>
+              <p class="small text-muted mb-0 flex-grow-1">{{summary}}</p>
+            </div>
+          </div>
+        </div>
+      {{/each}}
+    </div>
+  </section>
+{{/if}}
+
+{{#section 'scripts'}}
+  <script src="/vendor/algolia-autocomplete/index.production.js"></script>
+  <script src="/js/trips-home.js"></script>
+{{/section}}

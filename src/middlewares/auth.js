@@ -1,4 +1,5 @@
 const createError = require('http-errors');
+const User = require('../modules/auth/users/users.model');
 const { fail } = require('../utils/apiResponse');
 
 /**
@@ -10,6 +11,28 @@ function isApiOrAjaxRequest(req) {
     req.path.startsWith('/api') ||
     (req.headers.accept && req.headers.accept.includes('application/json'))
   );
+}
+
+/**
+ * Đồng bộ quyền trong session trước khi xử lý các route của module.
+ */
+async function refreshSessionUser(req, res, next) {
+  const sessionUser = req.session?.user;
+  if (!sessionUser) return next();
+
+  const user = await User.findById(sessionUser.id);
+  if (!user?.is_active || !user.email_verified_at) {
+    delete req.session.user;
+    delete req.session.returnTo;
+    res.locals.currentUser = null;
+    return next();
+  }
+
+  sessionUser.fullName = user.full_name;
+  sessionUser.email = user.email;
+  sessionUser.role = user.role;
+  res.locals.currentUser = sessionUser;
+  return next();
 }
 
 /**
@@ -72,6 +95,7 @@ function redirectIfAuth(req, res, next) {
 }
 
 module.exports = {
+  refreshSessionUser,
   requireAuth,
   requireRole,
   redirectIfAuth,

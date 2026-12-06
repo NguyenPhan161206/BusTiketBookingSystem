@@ -1,0 +1,46 @@
+{{#section "head"}}<link rel="stylesheet" href="/css/booking.css">{{/section}}
+{{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}
+<a class="d-inline-block mb-3" href="/trips/{{trip.id}}">Quay lại chi tiết chuyến</a>
+<h1 class="h3">Chọn ghế</h1>
+<p>{{trip.route_name}} · {{formatDate trip.departure_time "datetime"}} · {{formatCurrency trip.price}}/ghế</p>
+
+{{#if decks.length}}
+  <form method="post" action="/booking/{{trip.id}}/hold" data-seat-map="/api/seats/{{trip.id}}">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <div class="d-flex flex-wrap gap-3 small mb-3" aria-label="Chú thích">
+      <span>Trống</span><span class="text-primary">VIP</span><span class="text-warning-emphasis">Đang giữ</span>
+      <span class="text-danger-emphasis">Đã đặt</span><span class="text-secondary">Không mở bán</span>
+    </div>
+    <p class="small text-secondary" data-seat-notice role="status"></p>
+    <div class="row g-3 mb-3">
+      {{#each decks}}
+        <fieldset class="col-12 col-lg-6">
+          <legend class="h5">{{title}}</legend>
+          <div class="booking-seat-grid" style="--seat-columns: {{colsCount}}">
+            {{#each seats}}
+              <div class="booking-seat-cell" data-state="{{state}}" style="grid-area: {{row}} / {{col}}">
+                <input class="btn-check" type="checkbox" id="seat-{{floor}}-{{@index}}"
+                       name="seatCodes" value="{{code}}" autocomplete="off"
+                       {{#unless isAvailable}}disabled{{/unless}}>
+                <label class="btn btn-outline-primary w-100" for="seat-{{floor}}-{{@index}}">
+                  <span class="d-block fw-semibold">{{code}}{{#if isVip}} <small>VIP</small>{{/if}}</span>
+                  <small data-seat-state>
+                    {{#if (eq state "pending")}}Đang giữ{{else}}
+                      {{#if (eq state "paid")}}Đã đặt{{else}}
+                        {{#if isAvailable}}Trống{{else}}Không mở bán{{/if}}
+                      {{/if}}
+                    {{/if}}
+                  </small>
+                </label>
+              </div>
+            {{/each}}
+          </div>
+        </fieldset>
+      {{/each}}
+    </div>
+    <p class="small text-secondary">Chọn tối đa 8 ghế. Ghế được giữ tối đa 10 phút sau khi xác nhận.</p>
+    <button class="btn btn-primary" type="submit">Giữ ghế và tiếp tục</button>
+  </form>
+{{else}}
+  <p class="alert alert-info">Chuyến này chưa có sơ đồ ghế.</p>
+{{/if}}
