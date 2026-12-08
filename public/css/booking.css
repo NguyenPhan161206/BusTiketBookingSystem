@@ -4,25 +4,298 @@
   gap: 0.5rem;
 }
 
-.booking-seat-cell label {
+.booking-seat-label {
   padding-inline: 0.15rem;
   overflow-wrap: anywhere;
 }
 
-.booking-seat-cell[data-state='pending'] label {
+.booking-seat-cell[data-state='pending'] .booking-seat-label {
   background: var(--bs-warning-bg-subtle);
   border-color: var(--bs-warning-border-subtle);
   color: var(--bs-warning-text-emphasis);
 }
 
-.booking-seat-cell[data-state='paid'] label {
+.booking-seat-cell[data-state='paid'] .booking-seat-label {
   background: var(--bs-danger-bg-subtle);
   border-color: var(--bs-danger-border-subtle);
   color: var(--bs-danger-text-emphasis);
 }
 
-.booking-seat-cell[data-state='unavailable'] label {
+.booking-seat-cell[data-state='unavailable'] .booking-seat-label {
   background: var(--bs-secondary-bg-subtle);
   border-color: var(--bs-secondary-border-subtle);
   color: var(--bs-secondary-text-emphasis);
+}
+
+.booking-document-page {
+  --booking-ink: #192f4b;
+  --booking-muted: #47617d;
+  --booking-rule: #d9e4f0;
+  --booking-tint: #f4f7fb;
+  --booking-band: #163b65;
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  color: var(--booking-ink);
+}
+
+.booking-document-back {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-block-end: 0.8rem;
+  color: var(--booking-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.booking-document-back:hover {
+  color: #145da5;
+  text-decoration: underline;
+}
+
+.booking-document {
+  padding: clamp(1rem, 3.2vw, 2rem);
+  border: 1px solid var(--booking-rule);
+  border-block-start: 4px solid var(--booking-band);
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.75rem 2rem rgb(23 49 77 / 8%);
+}
+
+.booking-document-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1.25rem;
+  margin-block-end: 1.4rem;
+}
+
+.booking-document-header h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 4vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.booking-document-brand {
+  color: #145da5;
+  font-weight: 750;
+}
+
+.booking-document section + section {
+  margin-block-start: 1.15rem;
+}
+
+.booking-document-section-title {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  background: var(--booking-band);
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.booking-document dl,
+.booking-document dd {
+  margin: 0;
+}
+
+.booking-document-reservation,
+.booking-document-itinerary {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--booking-rule);
+  border-block-start: 0;
+  background: var(--booking-rule);
+}
+
+.booking-document-reservation {
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+}
+
+.booking-document-itinerary {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+.booking-document-reference,
+.booking-document-field {
+  min-inline-size: 0;
+  padding: 0.75rem 0.85rem;
+  background: var(--booking-tint);
+  overflow-wrap: anywhere;
+}
+
+.booking-document-reference {
+  background: #eaf2fd;
+}
+
+.booking-document-reference dt,
+.booking-document-field dt {
+  margin-block-end: 0.2rem;
+  color: var(--booking-muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.booking-document-reference dd {
+  color: #124e90;
+  font: 700 clamp(0.85rem, 1.65vw, 1.2rem) / 1.5 var(--bs-font-monospace);
+  letter-spacing: 0.025em;
+}
+
+.booking-document-field-wide {
+  grid-column: 1 / -1;
+}
+
+.booking-document-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+}
+
+.booking-document-contact > * {
+  min-inline-size: 0;
+}
+
+.booking-document-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 10rem;
+  background: #e4eaf1;
+  color: #3b526a;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.booking-document-status::before {
+  inline-size: 0.38rem;
+  block-size: 0.38rem;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  content: '';
+}
+
+.booking-document-status[data-booking-status='pending'] {
+  background: #fdf0d7;
+  color: #794500;
+}
+
+.booking-document-status[data-booking-status='paid'] {
+  background: #e1f3ea;
+  color: #176144;
+}
+
+.booking-document-status[data-booking-status='cancelled'] {
+  background: #fbe6e8;
+  color: #8c2431;
+}
+
+.booking-document-passengers {
+  inline-size: 100%;
+  table-layout: fixed;
+  border: 1px solid var(--booking-rule);
+}
+
+.booking-document-passengers th,
+.booking-document-passengers td {
+  padding: 0.55rem 0.85rem;
+  border-block-end: 1px solid var(--booking-rule);
+  overflow-wrap: anywhere;
+}
+
+.booking-document-passengers th {
+  background: #e7eef7;
+  color: var(--booking-muted);
+  font-size: 0.8rem;
+}
+
+.booking-document-passengers tr:nth-child(even) {
+  background: var(--booking-tint);
+}
+
+.booking-document-passengers th:last-child {
+  inline-size: 29%;
+}
+
+.booking-document-placeholder {
+  color: var(--booking-muted);
+}
+
+.booking-document-seat-code,
+.booking-document-route {
+  font-weight: 700;
+}
+
+.booking-document-amounts > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--booking-rule);
+  border-block-start: 0;
+}
+
+.booking-document-total {
+  background: #eaf2fd;
+}
+
+.booking-document-total dd {
+  color: #124e90;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.booking-document-hold,
+.booking-document-policy {
+  margin: 1rem 0 0;
+  color: var(--booking-muted);
+  font-size: 0.9rem;
+}
+
+.booking-document-hold strong {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.3rem;
+  background: #fdf0d7;
+  color: #794500;
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-block-start: 1rem;
+}
+
+.booking-document-cancel {
+  margin-inline-start: auto;
+  padding: 0.35rem 0;
+}
+
+.booking-document-cancel summary {
+  cursor: pointer;
+}
+
+@media (max-width: 39.99rem) {
+  .booking-document-reservation,
+  .booking-document-itinerary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .booking-document-reference {
+    grid-column: 1 / -1;
+  }
+
+  .booking-document-contact {
+    flex-direction: column;
+  }
 }

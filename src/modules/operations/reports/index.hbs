@@ -1,0 +1,30 @@
+<h1 class="h3 mb-3">Tổng quan vận hành</h1>
+<form class="row g-2 mb-4">
+  <label class="col-12 col-sm">Từ ngày<input class="form-control" name="from" type="date" value="{{filters.from}}" required></label>
+  <label class="col-12 col-sm">Đến ngày<input class="form-control" name="to" type="date" value="{{filters.to}}" required></label>
+  <label class="col-12 col-sm">Tuyến<select class="form-select" name="routeId">
+    <option value="">Tất cả tuyến</option>
+    {{#each routes}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+  </select></label>
+  <div class="col-auto align-self-end"><button class="btn btn-primary">Xem báo cáo</button></div>
+</form>
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-4"><div class="card card-body h-100">Doanh thu thuần<strong class="h4">{{formatCurrency total.net}}</strong><small>Thu {{formatCurrency total.collected}} · Hoàn {{formatCurrency total.refunded}}</small></div></div>
+  <div class="col-12 col-md-4"><div class="card card-body h-100">Vé đã bán<strong class="h4">{{total.sold}}</strong><small>Tính theo ngày thanh toán</small></div></div>
+  <div class="col-12 col-md-4"><div class="card card-body h-100">Tỉ lệ lấp đầy<strong class="h4">{{total.occupancy}}</strong><small>{{total.occupied}} / {{total.capacity}} ghế theo ngày khởi hành</small></div></div>
+</div>
+{{#if total.unknown}}<p class="alert alert-info">{{total.unknown}} chuyến thiếu dữ liệu sức chứa nên chưa được tính vào tỉ lệ lấp đầy.</p>{{/if}}
+{{#*inline "reportTable"}}
+<div class="table-responsive mb-4">
+  <table class="table table-striped align-middle">
+    <thead><tr><th scope="col">{{heading}}</th><th scope="col">Đã thu</th><th scope="col">Đã hoàn</th><th scope="col">Doanh thu thuần</th><th scope="col">Vé bán</th><th scope="col">Lấp đầy</th></tr></thead>
+    <tbody>{{#each rows}}
+      <tr><td>{{name}}</td><td>{{formatCurrency collected}}</td><td>{{formatCurrency refunded}}</td><td>{{formatCurrency net}}</td><td>{{sold}}</td><td>{{occupancy}}</td></tr>
+    {{else}}<tr><td colspan="6">Không có dữ liệu trong khoảng ngày này.</td></tr>{{/each}}</tbody>
+  </table>
+</div>
+{{/inline}}
+<h2 class="h5">Theo tuyến</h2>
+{{> reportTable heading="Tuyến" rows=byRoute}}
+<h2 class="h5">Theo ngày</h2>
+{{> reportTable heading="Ngày" rows=byDate}}

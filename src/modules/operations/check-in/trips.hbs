@@ -1,0 +1,12 @@
+<h1 class="h3 mb-4">Chuyến được phân công</h1>
+{{#each trips}}
+  <a class="card card-body text-decoration-none mb-3" href="/staff/trips/{{id}}">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <strong>{{route_name}}</strong>
+      <span class="badge text-bg-light">{{statusLabel}}</span>
+    </div>
+    <span class="text-body-secondary">{{formatDate departure_time "datetime"}}</span>
+  </a>
+{{else}}
+  <p class="alert alert-info">Bạn chưa được phân công chuyến nào.</p>
+{{/each}}

@@ -40,9 +40,8 @@ router.use(require('./faqs/faqs.routes'));
 // 8. Trang tĩnh (Tailwind CSS)
 router.use(require('./static-pages/static-pages.routes'));
 
-// Fallback: khi vào /admin thì chuyển hướng vào /admin/stations
 router.get('/admin', requireRole('admin'), (_req, res) => {
-  res.redirect('/admin/stations');
+  res.redirect('/admin/reports');
 });
 
 module.exports = router;

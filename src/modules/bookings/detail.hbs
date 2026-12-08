@@ -1,34 +1,123 @@
+{{#section "head"}}<link rel="stylesheet" href="/css/booking.css">{{/section}}
 {{#if canContinue}}{{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}{{/if}}
-<h1 class="h3">Chi tiết đặt vé</h1>
-<p class="text-break">Mã đặt chỗ <strong>{{booking.code}}</strong></p>
-<p class="fw-semibold">{{statusLabel}}</p>
-<dl class="row">
-  <dt class="col-sm-3">Chuyến xe</dt><dd class="col-sm-9">{{booking.trip_name}}</dd>
-  <dt class="col-sm-3">Giờ khởi hành</dt><dd class="col-sm-9">{{formatDate trip.departure_time "datetime"}}</dd>
-  {{#if booking.contact_name}}
-    <dt class="col-sm-3">Điểm đón và trả</dt><dd class="col-sm-9">{{booking.pickup_name}} → {{booking.dropoff_name}}</dd>
-    <dt class="col-sm-3">Liên hệ</dt><dd class="col-sm-9">{{booking.contact_name}} · {{booking.contact_email}} · {{booking.contact_phone}}</dd>
+
+<div class="booking-document-page">
+  <a class="booking-document-back" href="/account/bookings"><span aria-hidden="true">←</span> Lịch sử đặt vé</a>
+
+  <article class="booking-document" aria-labelledby="booking-document-title">
+    <header class="booking-document-header">
+      <h1 id="booking-document-title">Vé xe điện tử</h1>
+      <span class="booking-document-brand">{{appName}}</span>
+    </header>
+
+    <section aria-labelledby="booking-reservation-title">
+      <h2 class="booking-document-section-title" id="booking-reservation-title">Thông tin đặt chỗ</h2>
+      <dl class="booking-document-reservation">
+        <div class="booking-document-reference">
+          <dt>Mã đặt chỗ</dt>
+          <dd>{{booking.code}}</dd>
+        </div>
+        <div class="booking-document-field">
+          <dt>Trạng thái</dt>
+          <dd><span class="booking-document-status" data-booking-status="{{booking.status}}">{{statusLabel}}</span></dd>
+        </div>
+        <div class="booking-document-field">
+          <dt>Ngày đặt</dt>
+          <dd>{{formatDate booking.created_at "datetime"}}</dd>
+        </div>
+        {{#if booking.contact_name}}
+          <div class="booking-document-field booking-document-field-wide">
+            <dt>Liên hệ</dt>
+            <dd class="booking-document-contact">
+              <strong>{{booking.contact_name}}</strong>
+              <span>{{booking.contact_email}}</span>
+              <span>{{booking.contact_phone}}</span>
+            </dd>
+          </div>
+        {{/if}}
+      </dl>
+    </section>
+
+    <section aria-labelledby="booking-passengers-title">
+      <h2 class="booking-document-section-title" id="booking-passengers-title">Thông tin hành khách</h2>
+      <table class="booking-document-passengers" aria-labelledby="booking-passengers-title">
+        <thead><tr><th scope="col">Họ tên hành khách</th><th scope="col">Số ghế</th></tr></thead>
+        <tbody>
+          {{#each seats}}
+          <tr>
+              <td>{{#if passenger_name}}{{passenger_name}}{{else}}<span class="booking-document-placeholder">Chưa nhập tên</span>{{/if}}</td>
+              <td class="booking-document-seat-code">{{seat_code}}</td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{#if (eq booking.status "paid")}}
+        <div class="row g-2 mt-2">
+          {{#each seats}}
+            <details class="col-12 col-md-6">
+              <summary>Mã QR ghế {{seat_code}} · {{passenger_name}}</summary>
+              <img class="d-block" width="180" height="180" loading="lazy" src="/bookings/{{../booking.code}}/tickets/{{id}}" alt="Mã QR vé ghế {{seat_code}}">
+              <small class="text-break">Mã nhập tay: <code>{{ticket_token}}</code></small>
+            </details>
+          {{/each}}
+        </div>
+      {{/if}}
+    </section>
+
+    <section aria-labelledby="booking-itinerary-title">
+      <h2 class="booking-document-section-title" id="booking-itinerary-title">Thông tin chuyến xe</h2>
+      <dl class="booking-document-itinerary">
+        <div class="booking-document-field">
+          <dt>Tuyến xe</dt><dd class="booking-document-route">{{booking.trip_name}}</dd>
+        </div>
+        <div class="booking-document-field">
+          <dt>Giờ khởi hành</dt><dd>{{formatDate trip.departure_time "datetime"}}</dd>
+        </div>
+        {{#if booking.contact_name}}
+          <div class="booking-document-field">
+            <dt>Điểm đón</dt><dd>{{booking.pickup_name}}</dd>
+          </div>
+          <div class="booking-document-field">
+            <dt>Điểm trả</dt><dd>{{booking.dropoff_name}}</dd>
+          </div>
+        {{/if}}
+      </dl>
+    </section>
+
+    <section aria-labelledby="booking-amount-title">
+      <h2 class="booking-document-section-title" id="booking-amount-title">Chi phí đặt vé</h2>
+      <dl class="booking-document-amounts">
+        <div class="booking-document-total">
+          <dt>Tổng tiền</dt><dd>{{formatCurrency booking.total_amount}}</dd>
+        </div>
+        {{#if refund}}
+          <div><dt>Hoàn tiền giả lập</dt><dd>{{formatCurrency refund.amount}}</dd></div>
+        {{/if}}
+      </dl>
+    </section>
+  </article>
+
+  {{#if canContinue}}
+    <p class="booking-document-hold">Giữ ghế <strong data-hold-until="{{expiresAt}}">{{formatDate booking.hold_expires_at "datetime"}}</strong></p>
+  {{else}}
+    {{#unless canCancel}}
+      {{#if (eq booking.status "paid")}}<p class="booking-document-policy">Vé đã thanh toán được hủy trước giờ khởi hành ít nhất 24 giờ.</p>{{/if}}
+    {{/unless}}
   {{/if}}
-  <dt class="col-sm-3">Tổng tiền</dt><dd class="col-sm-9">{{formatCurrency booking.total_amount}}</dd>
-  {{#if refund}}<dt class="col-sm-3">Hoàn tiền giả lập</dt><dd class="col-sm-9">{{formatCurrency refund.amount}}</dd>{{/if}}
-</dl>
-<h2 class="h5">Ghế đã chọn</h2>
-<ul>
-  {{#each seats}}<li>{{seat_code}}{{#if passenger_name}} · {{passenger_name}}{{/if}}</li>{{/each}}
-</ul>
-{{#if canContinue}}
-  <p>Giữ ghế đến <strong data-hold-until="{{expiresAt}}">{{formatDate booking.hold_expires_at "datetime"}}</strong>.</p>
-  <a class="btn btn-primary mb-2" href="/bookings/{{booking.code}}/checkout">Tiếp tục đặt vé</a>
-{{/if}}
-{{#if canCancel}}
-  <details class="mb-3">
-    <summary class="text-danger">Hủy vé</summary>
-    <form method="post" action="/bookings/{{booking.code}}/cancel" class="mt-2">
-      <input type="hidden" name="_csrf" value="{{csrfToken}}">
-      <button type="submit" class="btn btn-outline-danger">Xác nhận hủy vé</button>
-    </form>
-  </details>
-{{else}}
-  {{#if (eq booking.status "paid")}}<p>Vé đã thanh toán được hủy trước giờ khởi hành ít nhất 24 giờ.</p>{{/if}}
-{{/if}}
-<a href="/trips">Tìm chuyến khác</a>
+
+  <div class="booking-document-actions">
+    {{#if canContinue}}
+      <a class="btn btn-primary" href="/bookings/{{booking.code}}/checkout">Tiếp tục đặt vé</a>
+    {{/if}}
+    <a class="btn btn-outline-secondary" href="/trips">Tìm chuyến khác</a>
+    {{#if canCancel}}
+      <details class="booking-document-cancel">
+        <summary class="text-danger">Hủy vé</summary>
+        <form method="post" action="/bookings/{{booking.code}}/cancel" class="mt-2">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+          <button type="submit" class="btn btn-outline-danger">Xác nhận hủy vé</button>
+        </form>
+      </details>
+    {{/if}}
+  </div>
+</div>

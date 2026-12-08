@@ -1,0 +1,54 @@
+<a href="/admin/bookings" class="d-inline-block mb-3">← Danh sách đặt chỗ</a>
+<h1 class="h3 text-break">Đơn {{booking.code}}</h1>
+<p>{{booking.trip_name}} · {{formatDate booking.departure_time "datetime"}} · <strong>{{label}}</strong></p>
+<p>{{booking.contact_name}} · {{booking.contact_email}} · {{booking.contact_phone}}</p>
+{{#if booking.pickup_name}}<p>{{booking.pickup_name}} → {{booking.dropoff_name}}</p>{{/if}}
+<div class="d-flex flex-wrap align-items-start gap-2 mb-4">
+  {{#if (eq booking.status "paid")}}
+    <form method="post" action="/admin/bookings/{{booking.code}}/resend">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <button class="btn btn-primary">Gửi lại email vé</button>
+    </form>
+  {{/if}}
+  {{#if canCancel}}
+    <details><summary class="btn btn-outline-danger">Hủy đơn</summary>
+      <form method="post" action="/admin/bookings/{{booking.code}}/cancel" class="mt-2">
+        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+        <button class="btn btn-danger">Xác nhận hủy</button>
+      </form>
+    </details>
+  {{/if}}
+</div>
+<div class="row g-3">
+  <section class="col-12 col-lg-6">
+    <div class="card card-body h-100"><h2 class="h5">Hành khách và ghế</h2>
+      <ul class="list-group list-group-flush">
+        {{#each seats}}<li class="list-group-item">{{seat_code}} · {{passenger_name}}<br>
+          {{#if checked_in_at}}Đã soát · {{formatDate checked_in_at "datetime"}} · {{staff_name}}{{else}}Chưa soát{{/if}}
+        </li>{{/each}}
+      </ul>
+    </div>
+  </section>
+  <section class="col-12 col-lg-6">
+    <div class="card card-body h-100"><h2 class="h5">Thanh toán và hoàn tiền</h2>
+      <p>Tổng tiền đơn {{formatCurrency booking.total_amount}}</p>
+      <ul class="list-group list-group-flush">{{#each payments}}
+        <li class="list-group-item">{{#if (eq kind "refund")}}Hoàn tiền{{else}}Đã thu{{/if}} · {{formatCurrency amount}} · {{formatDate created_at "datetime"}}</li>
+      {{else}}<li class="list-group-item">Chưa có giao dịch.</li>{{/each}}</ul>
+    </div>
+  </section>
+  <section class="col-12 col-lg-6">
+    <div class="card card-body h-100"><h2 class="h5">Email vé</h2>
+      <ul class="list-group list-group-flush">{{#each mail}}
+        <li class="list-group-item">{{label}} · {{attempts}} lần gửi · {{formatDate updated_at "datetime"}}</li>
+      {{else}}<li class="list-group-item">Chưa có yêu cầu gửi.</li>{{/each}}</ul>
+    </div>
+  </section>
+  <section class="col-12 col-lg-6">
+    <div class="card card-body h-100"><h2 class="h5">Lịch sử đổi ghế</h2>
+      <ul class="list-group list-group-flush">{{#each changes}}
+        <li class="list-group-item">{{passenger_name}} · {{from_code}} → {{to_code}} · {{staff_name}} · {{formatDate changed_at "datetime"}}</li>
+      {{else}}<li class="list-group-item">Chưa đổi ghế.</li>{{/each}}</ul>
+    </div>
+  </section>
+</div>

@@ -25,7 +25,9 @@ const express = require('express');
 
 const router = express.Router();
 
-// Gắn router của từng feature con, ví dụ:
-// router.use(require('./e-tickets/e-tickets.routes'));
+router.use(require('./check-in/check-in.routes'));
+router.use(require('./booking-admin/booking-admin.routes'));
+router.use(require('./reports/reports.routes'));
+router.use(require('./chatbot/chatbot.routes'));
 
 module.exports = router;

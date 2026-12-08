@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{csrfToken}}">
   <title>{{#if title}}{{title}} | {{/if}}{{appName}}</title>
+  <link rel="icon" type="image/png" href="/images/bus-ticket-logo.png">
   {{!-- Trang tĩnh dùng Tailwind CSS 4 thuần (KHÔNG dùng Bootstrap) --}}
   <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/chatbot.css?v=2">
   {{{_sections.head}}}
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased font-sans">
@@ -14,9 +16,8 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
     <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-6">
-        <a href="/" class="text-xl font-bold text-blue-600 flex items-center gap-2">
-          <span>🚌</span>
-          <span>{{appName}}</span>
+        <a href="/" class="text-base sm:text-xl font-bold text-blue-600 flex items-center gap-2">
+          {{> brand}}
         </a>
         <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
           <a href="/" class="hover:text-blue-600 transition">Trang chủ</a>
@@ -52,8 +53,7 @@
     <div class="mx-auto max-w-6xl px-4 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
       <div>
         <div class="text-white font-bold text-lg mb-3 flex items-center gap-2">
-          <span>🚌</span>
-          <span>{{appName}}</span>
+          {{> brand}}
         </div>
         <p class="text-slate-400 text-xs leading-relaxed">
           Nền tảng đặt vé xe khách liên tỉnh trực tuyến hàng đầu tại Việt Nam. Kết nối các tuyến xe chất lượng cao với trải nghiệm chọn ghế trực quan.
@@ -93,7 +93,9 @@
     </div>
   </footer>
 
+  {{> chatbot}}
   <script src="/js/app.js"></script>
+  <script src="/js/chatbot.js?v=2"></script>
   {{{_sections.scripts}}}
 </body>
 </html>

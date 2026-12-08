@@ -1,0 +1,31 @@
+<a class="d-inline-block mb-3" href="/admin/trips/{{trip.id}}">← Chi tiết chuyến</a>
+<h1 class="h3">Nhân viên phụ trách</h1>
+<p>{{trip.route_name}} · {{formatDate trip.departure_time "datetime"}}</p>
+
+<ul class="list-group mb-3">
+  {{#each assigned}}
+    <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <span>{{full_name}} · {{email}}</span>
+      <form method="post" action="/admin/trips/{{../trip.id}}/staff">
+        <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+        <input type="hidden" name="userId" value="{{id}}">
+        <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="remove">Gỡ phân công</button>
+      </form>
+    </li>
+  {{else}}
+    <li class="list-group-item">Chưa có nhân viên phụ trách.</li>
+  {{/each}}
+</ul>
+{{#if available.length}}
+  <form method="post" action="/admin/trips/{{trip.id}}/staff">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <label class="form-label" for="assigned-user">Thêm nhân viên</label>
+    <select class="form-select mb-2" id="assigned-user" name="userId" required>
+      <option value="">Chọn tài khoản nhân viên</option>
+      {{#each available}}<option value="{{id}}">{{full_name}} · {{email}}</option>{{/each}}
+    </select>
+    <button class="btn btn-primary" type="submit" name="action" value="add">Phân công</button>
+  </form>
+{{else}}
+  <p>Không có tài khoản nhân viên đang hoạt động để phân công thêm.</p>
+{{/if}}

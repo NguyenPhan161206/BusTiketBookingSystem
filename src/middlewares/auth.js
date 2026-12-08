@@ -47,7 +47,7 @@ function requireAuth(req, res, next) {
     return fail(res, 'Vui lòng đăng nhập để tiếp tục', 401);
   }
 
-  if (req.session) {
+  if (req.session && req.method === 'GET') {
     req.session.returnTo = req.originalUrl;
   }
   req.flash('warning', 'Vui lòng đăng nhập để tiếp tục');
@@ -89,6 +89,7 @@ function redirectIfAuth(req, res, next) {
     if (req.session.user.role === 'admin') {
       return res.redirect('/admin');
     }
+    if (req.session.user.role === 'staff') return res.redirect('/staff');
     return res.redirect('/');
   }
   return next();

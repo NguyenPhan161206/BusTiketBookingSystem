@@ -1,0 +1,76 @@
+{{#section "head"}}<link rel="stylesheet" href="/css/booking.css">{{/section}}
+{{#section "scripts"}}<script src="/vendor/jsqr.js"></script><script src="/js/ticket-scan.js"></script>{{/section}}
+<a class="d-inline-block mb-3" href="/staff">← Chuyến được phân công</a>
+<h1 class="h3">{{trip.route_name}}</h1>
+<p>{{formatDate trip.departure_time "datetime"}} · {{trip.statusLabel}}</p>
+
+<div class="card card-body mb-4">
+  <form action="/staff/trips/{{trip.id}}" method="get">
+    <label for="staff-lookup-code" class="form-label">Tra cứu theo mã đặt chỗ</label>
+    <div class="d-flex flex-wrap gap-2">
+      <input class="form-control w-auto flex-grow-1" id="staff-lookup-code" name="code"
+        minlength="24" maxlength="24" autocomplete="off" required>
+      <button class="btn btn-primary" type="submit">Tra cứu vé</button>
+    </div>
+  </form>
+  {{#if lookupError}}<p class="text-danger mt-2 mb-0" role="alert">{{lookupError}}</p>{{/if}}
+</div>
+
+<form class="card card-body mb-4" method="post" action="/staff/trips/{{trip.id}}/ticket" id="ticket-scan">
+  <input type="hidden" name="_csrf" value="{{csrfToken}}">
+  <label class="form-label" for="ticket-token">Quét QR hoặc nhập mã vé điện tử</label>
+  <div class="d-flex flex-wrap gap-2">
+    <input class="form-control w-auto flex-grow-1" name="token" id="ticket-token" minlength="32" maxlength="32" required autocomplete="off">
+    <button class="btn btn-primary" type="submit">Mở vé</button>
+    <button class="btn btn-outline-primary" type="button" data-scan-start>Mở camera</button>
+    <button class="btn btn-outline-secondary" type="button" data-scan-stop hidden>Tắt camera</button>
+  </div>
+  <video class="w-100 mt-2" playsinline muted hidden></video>
+  <p class="small text-secondary mb-0" role="status" data-scan-status></p>
+</form>
+
+<div class="row g-4">
+  <section class="col-12 col-xl-7">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h5 mb-0">Danh sách hành khách</h2>
+      <span class="badge text-bg-primary">{{checkedIn}} / {{total}} đã soát</span>
+    </div>
+    {{#each groups}}
+      <h3 class="h6 mt-3">{{name}}</h3>
+      <ul class="list-group mb-3">
+        {{#each passengers}}
+          <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <a href="/staff/trips/{{@root.trip.id}}/bookings/{{code}}">
+              {{seat_code}} · {{passenger_name}}
+            </a>
+            {{#if checked_in_at}}
+              <span class="badge text-bg-success">Đã soát</span>
+            {{else}}
+              <span class="badge text-bg-secondary">Chưa soát</span>
+            {{/if}}
+          </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>Chưa có hành khách đã thanh toán.</p>
+    {{/each}}
+  </section>
+  <section class="col-12 col-xl-5">
+    <h2 class="h5 mb-3">Sơ đồ ghế</h2>
+    {{#each decks}}
+      <h3 class="h6">{{title}}</h3>
+      <div class="booking-seat-grid mb-3" style="--seat-columns: {{colsCount}}">
+        {{#each seats}}
+          <div class="booking-seat-cell" data-state="{{state}}" style="grid-area: {{row}} / {{col}}">
+            <span class="booking-seat-label btn btn-outline-primary w-100 pe-none">
+              <strong class="d-block">{{code}}</strong>
+              <small>{{label}}</small>
+            </span>
+          </div>
+        {{/each}}
+      </div>
+    {{else}}
+      <p>Chuyến chưa có sơ đồ ghế.</p>
+    {{/each}}
+  </section>
+</div>

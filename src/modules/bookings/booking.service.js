@@ -1,16 +1,16 @@
-const { createHash, randomBytes } = require('node:crypto');
+const { randomBytes } = require('node:crypto');
 const createError = require('http-errors');
 const db = require('../../db/knex');
 const Trip = require('../trips/trips/trips.model');
 const TripStop = require('../trips/trips/trip-stops.model');
 const { buildSeatDeckViewModel, parseJsonArray } = require('../trips/utils/trip-formatters');
 const { getOccupiedSeats, occupiedBookings } = require('./booking-availability');
+const { onPaid } = require('../operations/e-tickets/tickets.service');
+const { canCancel, noticeHours } = require('./cancellation-policy');
 
 const HOLD_MS = 10 * 60 * 1000;
-const CANCELLATION_MS = 24 * 60 * 60 * 1000;
 const MAX_SEATS = 8;
 
-const hashSession = (id) => createHash('sha256').update(id).digest('hex');
 const clean = (value) => (typeof value === 'string' ? value.trim() : '');
 const codeFor = (value) => clean(value).toUpperCase();
 const emailFor = (value) => clean(value).toLowerCase();
@@ -33,28 +33,18 @@ function assertBookable(trip, now) {
   }
 }
 
-function hasAccess(booking, access) {
-  if (booking.user_id) return booking.user_id === access.user?.id;
-  return (
-    booking.guest_session_hash === hashSession(access.sessionId) ||
-    (access.codes || []).includes(booking.code)
-  );
+function hasAccess(booking, userId) {
+  return Boolean(userId) && booking?.user_id === userId;
 }
 
-function assertAccess(booking, access) {
-  if (!booking || !hasAccess(booking, access)) {
+function assertAccess(booking, userId) {
+  if (!hasAccess(booking, userId)) {
     throw createError(404, 'Không tìm thấy đơn đặt vé.');
   }
 }
 
 const currentStatus = (booking, now) =>
   booking.status === 'pending' && booking.hold_expires_at <= now ? 'expired' : booking.status;
-
-function canCancel(booking, trip, now) {
-  if (trip.status !== 'active' || trip.departure_time <= now) return false;
-  if (currentStatus(booking, now) === 'pending') return true;
-  return booking.status === 'paid' && trip.departure_time - now >= CANCELLATION_MS;
-}
 
 function seatsForBooking(connection, bookingId) {
   return connection('booking_seats').where({ booking_id: bookingId }).orderBy('id');
@@ -78,7 +68,8 @@ async function getSeatMap(rawTripId) {
   return { trip, decks };
 }
 
-async function holdSeats(rawTripId, rawSeats, access) {
+async function holdSeats(rawTripId, rawSeats, userId) {
+  if (!userId) throw createError(401, 'Vui lòng đăng nhập để tiếp tục.');
   const tripId = tripIdFor(rawTripId);
   const seatCodes = (Array.isArray(rawSeats) ? rawSeats : [rawSeats]).map(clean);
   if (
@@ -120,8 +111,7 @@ async function holdSeats(rawTripId, rawSeats, access) {
       .insert({
         code: randomBytes(12).toString('hex').toUpperCase(),
         trip_id: trip.id,
-        user_id: access.user?.id ?? null,
-        guest_session_hash: access.user ? null : hashSession(access.sessionId),
+        user_id: userId,
         status: 'pending',
         hold_expires_at: new Date(Math.min(now.getTime() + HOLD_MS, trip.departure_time.getTime())),
         trip_name: trip.route_name,
@@ -164,10 +154,10 @@ function isValidPair(pickup, dropoff) {
   );
 }
 
-async function getBooking(rawCode, access) {
+async function getBooking(rawCode, userId) {
   const code = codeFor(rawCode);
   const booking = await db('bookings').where({ code }).first();
-  assertAccess(booking, access);
+  assertAccess(booking, userId);
   const now = new Date();
   if (currentStatus(booking, now) === 'expired' && booking.status === 'pending') {
     await expireHolds(db, now, { code });
@@ -189,26 +179,28 @@ async function getBooking(rawCode, access) {
   };
 }
 
-async function getCheckout(rawCode, access) {
-  const bundle = await getBooking(rawCode, access);
+async function getCheckout(rawCode, userId) {
+  const bundle = await getBooking(rawCode, userId);
   const stops = bundle.canContinue ? await TripStop.getByTripId(bundle.trip.id) : [];
   return { ...bundle, stops };
 }
 
-async function withBookingLock(rawCode, access, action) {
+async function withBookingLock(rawCode, userId, action, { admin = false } = {}) {
   const code = codeFor(rawCode);
   const existing = await db('bookings').where({ code }).first();
-  assertAccess(existing, access);
+  if (!existing) throw createError(404, 'Không tìm thấy đơn đặt vé.');
+  if (!admin) assertAccess(existing, userId);
   return db.transaction(async (trx) => {
     const trip = await lockTrip(trx, existing.trip_id);
     const booking = await trx('bookings').where({ code }).forUpdate().first();
-    assertAccess(booking, access);
+    if (!booking) throw createError(404, 'Không tìm thấy vé.');
+    if (!admin) assertAccess(booking, userId);
     return action(trx, booking, trip, new Date());
   });
 }
 
-async function saveCheckout(rawCode, access, body = {}) {
-  return withBookingLock(rawCode, access, async (trx, booking, trip, now) => {
+async function saveCheckout(rawCode, userId, body = {}) {
+  return withBookingLock(rawCode, userId, async (trx, booking, trip, now) => {
     if (
       currentStatus(booking, now) !== 'pending' ||
       trip.status !== 'active' ||
@@ -264,12 +256,12 @@ async function saveCheckout(rawCode, access, body = {}) {
   });
 }
 
-async function pay(rawCode, access, outcome) {
+async function pay(rawCode, userId, outcome) {
   if (!['success', 'failure'].includes(outcome)) {
     throw createError(422, 'Kết quả thanh toán giả lập không hợp lệ.');
   }
 
-  return withBookingLock(rawCode, access, async (trx, booking, trip, now) => {
+  return withBookingLock(rawCode, userId, async (trx, booking, trip, now) => {
     if (booking.status === 'paid') return true;
     if (
       currentStatus(booking, now) !== 'pending' ||
@@ -304,6 +296,7 @@ async function pay(rawCode, access, outcome) {
       amount: booking.total_amount,
     });
     await trx('bookings').where({ id: booking.id }).update({ status: 'paid', updated_at: now });
+    await onPaid(trx, booking.id);
     return true;
   });
 }
@@ -323,17 +316,22 @@ async function recordCancellation(trx, booking, now) {
   });
 }
 
-async function cancel(rawCode, access) {
-  return withBookingLock(rawCode, access, async (trx, booking, trip, now) => {
-    if (booking.status === 'cancelled') return;
-    if (!canCancel(booking, trip, now)) {
-      throw createError(
-        409,
-        'Đơn đã hết hạn, chuyến đã khởi hành hoặc còn dưới 24 giờ trước giờ khởi hành.',
-      );
-    }
-    await recordCancellation(trx, booking, now);
-  });
+async function cancel(rawCode, userId, options) {
+  return withBookingLock(
+    rawCode,
+    userId,
+    async (trx, booking, trip, now) => {
+      if (booking.status === 'cancelled') return;
+      if (!canCancel(booking, trip, now)) {
+        throw createError(
+          409,
+          `Đơn đã hết hạn, chuyến đã khởi hành hoặc còn dưới ${noticeHours} giờ trước giờ khởi hành.`,
+        );
+      }
+      await recordCancellation(trx, booking, now);
+    },
+    options,
+  );
 }
 
 async function cancelForTrip(trx, tripId) {
@@ -343,18 +341,15 @@ async function cancelForTrip(trx, tripId) {
   for (const booking of bookings) await recordCancellation(trx, booking, now);
 }
 
-async function lookup(rawCode, rawEmail, access) {
+async function lookup(rawCode, rawEmail, userId) {
   const code = codeFor(rawCode);
   const email = emailFor(rawEmail);
   if (!/^[A-F0-9]{24}$/.test(code) || !validEmail(email)) {
     throw createError(422, 'Vui lòng nhập mã đặt chỗ và email hợp lệ.');
   }
   const booking = await db('bookings').where({ code, contact_email: email }).first();
-  if (!booking || (booking.user_id && !hasAccess(booking, access))) {
-    throw createError(
-      404,
-      'Không tìm thấy vé. Kiểm tra mã và email hoặc đăng nhập tài khoản đã đặt vé.',
-    );
+  if (!hasAccess(booking, userId)) {
+    throw createError(404, 'Không tìm thấy vé trong tài khoản của bạn. Kiểm tra mã và email.');
   }
   return booking;
 }

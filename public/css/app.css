@@ -17,6 +17,20 @@ body {
     linear-gradient(125deg, #102d5c 0%, #1455a0 58%, #1677c8 100%);
 }
 
+.home-brand-title {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.home-brand-tagline {
+  color: #ffdf98;
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+}
+
 .home-ticket-card {
   color: #172b4d;
 }

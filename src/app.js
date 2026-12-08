@@ -61,11 +61,16 @@ app.use(
   }),
 );
 
-app.use(morgan(config.isProduction ? 'combined' : 'dev'));
+app.use(
+  morgan(config.isProduction ? 'combined' : 'dev', {
+    skip: (req) => /^\/api\/chatbot\/message\/?$/i.test(req.path),
+  }),
+);
 
 // ---------- Static (không cần session) ----------
 app.use(express.static(path.join(ROOT, 'public'), { maxAge: config.isProduction ? '7d' : 0 }));
 app.use('/vendor/bootstrap', express.static(path.join(ROOT, 'node_modules/bootstrap/dist')));
+app.get('/vendor/jsqr.js', (_req, res) => res.sendFile(require.resolve('jsqr')));
 // Algolia Autocomplete (MIT, không cần tài khoản Algolia) - chỉ nạp ở trang cần dùng, xem CONTRIBUTING.md
 app.use(
   '/vendor/algolia-autocomplete',

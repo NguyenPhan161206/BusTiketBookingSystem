@@ -224,7 +224,7 @@
         {{#if trip.isBookable}}
           <div class="d-grid gap-2">
             <a href="/booking/{{trip.id}}" class="btn btn-primary btn-lg fw-semibold">
-              Chọn ghế &amp; Đặt vé
+              {{#if currentUser}}Chọn ghế &amp; Đặt vé{{else}}Xem sơ đồ ghế{{/if}}
             </a>
             <a href="/trips" class="btn btn-outline-secondary">Tìm chuyến khác</a>
           </div>

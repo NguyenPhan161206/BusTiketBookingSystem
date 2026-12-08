@@ -6,14 +6,9 @@
 <section class="home-hero rounded-4 p-4 p-md-5 mb-5 text-white shadow-sm">
   <div class="row align-items-center g-4">
     <div class="col-lg-6">
-      <span class="badge rounded-pill text-bg-light text-primary fw-semibold mb-3">
-        Bus Ticket · Đặt vé xe liên tỉnh
-      </span>
-      <h1 class="display-5 fw-bold mb-3">Đặt vé xe dễ dàng, hành trình trọn vẹn.</h1>
-      <p class="lead text-white-50 mb-4">
-        Tìm kiếm hàng trăm chuyến xe chất lượng cao mỗi ngày, xem trước sơ đồ giường nằm trực quan,
-        giữ chỗ tức thì và nhận vé điện tử qua email.
-      </p>
+      <h1 class="home-brand-title mb-2" lang="en">BUS TICKET</h1>
+      <p class="home-brand-tagline mb-3" lang="en">TRAVEL MADE EASY</p>
+      <p class="lead text-white text-opacity-75 mb-4">Tìm chuyến xe liên tỉnh, xem sơ đồ ghế và đặt vé trực tuyến.</p>
       <div class="d-flex flex-wrap gap-3 small">
         <span class="d-inline-flex align-items-center gap-1">✓ Giá vé niêm yết</span>
         <span class="d-inline-flex align-items-center gap-1">✓ Chọn ghế trực quan</span>
@@ -152,7 +147,7 @@
                 </span>
                 <div class="d-flex gap-2">
                   <a href="/trips/{{id}}" class="btn btn-sm btn-outline-primary">Chi tiết</a>
-                  {{#if isBookable}}<a href="/booking/{{id}}" class="btn btn-sm btn-primary">Chọn ghế</a>{{/if}}
+                  {{#if isBookable}}<a href="/booking/{{id}}" class="btn btn-sm btn-primary">{{#if @root.currentUser}}Chọn ghế{{else}}Xem sơ đồ ghế{{/if}}</a>{{/if}}
                 </div>
               </div>
             </div>
@@ -191,9 +186,9 @@
     <div class="col-md-4">
       <article class="home-feature-card h-100 rounded-4 border bg-white p-4">
         <span class="home-feature-number d-inline-flex align-items-center justify-content-center rounded-3 mb-3">03</span>
-        <h3 class="h5 fw-bold">Đặt vé không cần tài khoản</h3>
+        <h3 class="h5 fw-bold">Quản lý vé trong tài khoản</h3>
         <p class="text-body-secondary mb-0">
-          Hỗ trợ khách vãng lai thanh toán nhanh, nhận vé điện tử qua email và tra cứu dễ dàng bằng mã đặt chỗ.
+          Đăng nhập để đặt vé, xem lịch sử và tra cứu vé của bạn bằng mã đặt chỗ.
         </p>
       </article>
     </div>
@@ -235,5 +230,6 @@
 
 {{#section 'scripts'}}
   <script src="/vendor/algolia-autocomplete/index.production.js"></script>
+  <script src="/js/trips-locations.js"></script>
   <script src="/js/trips-home.js"></script>
 {{/section}}

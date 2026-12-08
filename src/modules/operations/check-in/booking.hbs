@@ -1,0 +1,46 @@
+<a class="d-inline-block mb-3" href="/staff/trips/{{trip.id}}">← Danh sách hành khách</a>
+<h1 class="h3">Chi tiết vé hành khách</h1>
+<p>{{trip.route_name}} · {{formatDate trip.departure_time "datetime"}}</p>
+<p class="text-break">Mã đặt chỗ <strong>{{booking.code}}</strong> · {{statusLabel}}</p>
+{{#if booking.pickup_name}}
+  <p>Đón tại <strong>{{booking.pickup_name}}</strong> · Trả tại <strong>{{booking.dropoff_name}}</strong></p>
+{{/if}}
+
+<div class="row g-3">
+  {{#each passengers}}
+    <div class="col-12 col-lg-6">
+      <section class="card card-body h-100" id="passenger-{{id}}">
+        <h2 class="h5">Ghế {{seat_code}}{{#if passenger_name}} · {{passenger_name}}{{/if}}</h2>
+        {{#if checked_in_at}}
+          <p><span class="badge text-bg-success">Đã soát</span>
+            {{formatDate checked_in_at "datetime"}}{{#if checked_in_name}} · {{checked_in_name}}{{/if}}</p>
+        {{else}}
+          <p><span class="badge text-bg-secondary">Chưa soát</span></p>
+        {{/if}}
+        {{#if @root.canOperate}}
+          {{#unless checked_in_at}}
+            <form class="mb-3" method="post" action="/staff/trips/{{@root.trip.id}}/seats/{{id}}/check-in">
+              <input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
+              <input type="hidden" name="sourceCode" value="{{seat_code}}">
+              <button class="btn btn-success" type="submit">Xác nhận soát vé</button>
+            </form>
+          {{/unless}}
+          {{#if moveTargets.length}}
+            <form method="post" action="/staff/trips/{{@root.trip.id}}/seats/{{id}}/preview">
+              <input type="hidden" name="_csrf" value="{{@root.csrfToken}}">
+              <input type="hidden" name="sourceCode" value="{{seat_code}}">
+              <label class="form-label" for="target-{{id}}">Ghế mới</label>
+              <select class="form-select mb-2" id="target-{{id}}" name="targetCode" required>
+                <option value="">Chọn ghế</option>
+                {{#each moveTargets}}
+                  <option value="{{code}}">{{code}} · {{#if passenger}}Hoán đổi: {{passenger.passenger_name}}{{else}}Trống{{/if}}</option>
+                {{/each}}
+              </select>
+              <button class="btn btn-outline-primary" type="submit">Xem đổi ghế</button>
+            </form>
+          {{/if}}
+        {{/if}}
+      </section>
+    </div>
+  {{/each}}
+</div>

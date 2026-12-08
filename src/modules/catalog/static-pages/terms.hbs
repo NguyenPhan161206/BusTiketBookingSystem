@@ -6,30 +6,24 @@
   </div>
 
   <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm space-y-6 text-sm text-slate-700 leading-relaxed">
-    <section>
+    <section id="giu-ghe">
       <h3 class="text-base font-bold text-slate-900 mb-2">1. Quy định chung về đặt vé</h3>
       <p class="mb-2">
-        Hành khách có thể đặt vé trực tuyến thông qua website mà không bắt buộc phải có tài khoản (chế độ Guest Checkout) hoặc sử dụng tài khoản đã đăng ký để quản lý lịch sử đặt vé dễ dàng hơn.
+        Hành khách có thể xem chuyến xe, giá vé và tình trạng ghế. Vui lòng đăng nhập để giữ ghế, đặt vé và quản lý vé đã đặt bằng tài khoản của mình.
       </p>
-      <p>
-        Mỗi lệnh đặt chỗ được hệ thống giữ ghế tạm thời trong vòng <strong>10 phút</strong>. Nếu quá thời gian trên hành khách chưa hoàn tất thanh toán, vé sẽ tự động hết hạn và vị trí ghế sẽ được mở lại cho người khác.
-      </p>
+      {{#each seatHoldPolicy.rules}}<p>{{this}}</p>{{/each}}
     </section>
 
-    <section>
-      <h3 class="text-base font-bold text-slate-900 mb-2">2. Chính sách hoàn và hủy vé</h3>
+    <section id="hoan-huy-ve">
+      <h3 class="text-base font-bold text-slate-900 mb-2">2. {{cancellationPolicy.title}}</h3>
       <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-600">
-        <li><strong>Hủy trước giờ khởi hành ≥ 24 tiếng:</strong> Hoàn 100% tiền vé hoặc tính phí theo quy định từng tuyến.</li>
-        <li><strong>Hủy trong vòng 24 tiếng trước giờ khởi hành:</strong> Không áp dụng hoàn tiền.</li>
-        <li><strong>Trường hợp chuyến xe bị hủy do nhà xe:</strong> Quý khách được hoàn 100% toàn bộ tiền vé đã thanh toán.</li>
+        {{#each cancellationPolicy.rules}}<li>{{this}}</li>{{/each}}
       </ul>
     </section>
 
-    <section>
+    <section id="soat-ve">
       <h3 class="text-base font-bold text-slate-900 mb-2">3. Trách nhiệm của hành khách</h3>
-      <p class="mb-2">
-        Hành khách cần có mặt tại bến xe hoặc điểm đón trước giờ khởi hành ít nhất <strong>30 phút</strong> để làm thủ tục check-in soát vé. Xuất trình mã vé điện tử trên điện thoại cho nhân viên nhà xe.
-      </p>
+      {{#each checkInPolicy.rules}}<p class="mb-2">{{this}}</p>{{/each}}
       <p>
         Nghiêm cấm mang theo các vật phẩm cháy nổ, vũ khí, chất cấm hoặc động vật sống lên khoang hành khách.
       </p>

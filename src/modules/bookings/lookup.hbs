@@ -1,5 +1,5 @@
 <h1 class="h3">Tra cứu vé</h1>
-<p>Dùng mã đặt chỗ và email liên hệ trên đơn. Nếu đặt bằng tài khoản, hãy đăng nhập để xem vé.</p>
+<p>Nhập mã đặt chỗ và email liên hệ để tra cứu vé đã đặt bằng tài khoản của bạn.</p>
 {{#if error}}<p class="alert alert-danger" role="alert">{{error}}</p>{{/if}}
 <form method="post" action="/lookup" class="col-md-6">
   <input type="hidden" name="_csrf" value="{{csrfToken}}">

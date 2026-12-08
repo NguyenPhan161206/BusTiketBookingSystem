@@ -1,0 +1,29 @@
+<h1 class="h3 mb-3">Quản lý đặt chỗ</h1>
+<form class="row g-2 mb-4" action="/admin/bookings">
+  <label class="col-12 col-md">Mã đặt chỗ<input class="form-control" name="code" maxlength="24" value="{{filters.code}}"></label>
+  <label class="col-12 col-md">Mã chuyến<input class="form-control" type="number" min="1" name="tripId" value="{{filters.tripId}}"></label>
+  <label class="col-12 col-md">Ngày khởi hành<input class="form-control" type="date" name="day" value="{{filters.day}}"></label>
+  <label class="col-12 col-md">Trạng thái
+    <select class="form-select" name="status">
+      <option value="">Tất cả</option>
+      <option value="paid" {{#if (eq filters.status "paid")}}selected{{/if}}>Đã thanh toán</option>
+      <option value="pending" {{#if (eq filters.status "pending")}}selected{{/if}}>Chờ thanh toán</option>
+      <option value="cancelled" {{#if (eq filters.status "cancelled")}}selected{{/if}}>Đã hủy</option>
+      <option value="expired" {{#if (eq filters.status "expired")}}selected{{/if}}>Đã hết hạn</option>
+    </select>
+  </label>
+  <div class="col-auto align-self-end"><button class="btn btn-primary">Lọc đơn</button></div>
+</form>
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th scope="col">Mã đặt chỗ</th><th scope="col">Chuyến</th><th scope="col">Liên hệ</th><th scope="col">Trạng thái</th><th scope="col">Số tiền</th></tr></thead>
+    <tbody>
+      {{#each bookings}}
+        <tr><td><a href="/admin/bookings/{{code}}">{{code}}</a></td><td>{{trip_name}} · {{formatDate departure_time "datetime"}}</td><td>{{contact_name}}</td><td>{{label}}</td><td>{{formatCurrency total_amount}}</td></tr>
+      {{else}}
+        <tr><td colspan="5">Không tìm thấy đơn phù hợp.</td></tr>
+      {{/each}}
+    </tbody>
+  </table>
+</div>
+{{> pagination pagination=pagination}}

@@ -7,6 +7,7 @@ services:
       # ${VAR:-mặc định}: Compose lấy VAR từ file .env ở thư mục gốc nếu có
       NODE_ENV: production
       PORT: 3000
+      APP_HOST: 0.0.0.0
       APP_URL: ${APP_URL:-http://localhost:3000}
       SESSION_SECRET: ${SESSION_SECRET:-docker-demo-secret-change-me}
       DB_HOST: db
@@ -16,9 +17,12 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-postgres}
       SMTP_HOST: mailpit
       SMTP_PORT: 1025
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       SEED_ON_START: ${SEED_ON_START:-true}
+      CHATBOT_AI_ENABLED: ${CHATBOT_AI_ENABLED:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     ports:
-      - '${APP_PORT:-3000}:3000'
+      - '127.0.0.1:${APP_PORT:-3000}:3000'
     volumes:
       - uploads:/app/public/uploads
     depends_on:
@@ -26,6 +30,12 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_started
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 5s
     restart: unless-stopped
 
   db:

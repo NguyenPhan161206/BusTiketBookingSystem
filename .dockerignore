@@ -6,3 +6,5 @@ node_modules
 public/uploads/*
 public/css/tailwind.css
 *.log
+picture/
+codex-session-*.md

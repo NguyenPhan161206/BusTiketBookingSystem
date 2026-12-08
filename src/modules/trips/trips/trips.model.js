@@ -5,6 +5,10 @@ const { removeVietnameseTones } = require('../utils/trip-formatters');
 const { occupiedSeats } = require('../../bookings/booking-availability');
 
 const TABLE = 'trips';
+const activeSeatCount = `(SELECT COUNT(*)::int FROM jsonb_array_elements(
+  CASE WHEN jsonb_typeof(seat_layouts.layout_data::jsonb) = 'array'
+    THEN seat_layouts.layout_data::jsonb ELSE '[]'::jsonb END
+) AS seat WHERE seat->>'code' IS NOT NULL AND seat->'isActive' IS DISTINCT FROM 'false'::jsonb)`;
 
 const VN_ACCENT_FROM = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
 const VN_ACCENT_TO = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
@@ -70,7 +74,7 @@ const BASE_SELECT_COLUMNS = [
   'buses.amenities',
   'buses.seat_layout_id',
   'seat_layouts.name as layout_name',
-  'seat_layouts.total_seats',
+  db.raw(activeSeatCount + ' as total_seats'),
   'seat_layouts.total_floors',
 ];
 
@@ -295,10 +299,7 @@ module.exports = {
       const heldOrSold = occupiedSeats()
         .whereColumn('bookings.trip_id', 'trips.id')
         .count('booking_seats.id');
-      query = query.whereRaw('COALESCE(seat_layouts.total_seats, 0) - (?) >= ?', [
-        heldOrSold,
-        Number(minSeats),
-      ]);
+      query = query.whereRaw(activeSeatCount + ' - (?) >= ?', [heldOrSold, Number(minSeats)]);
     }
 
     switch (sort) {
@@ -317,7 +318,7 @@ module.exports = {
         break;
     }
 
-    const result = await paginate(query, { page, perPage });
+    const result = await paginate(query.orderBy('trips.id'), { page, perPage });
     result.data = await attachBookedSeatCounts(result.data);
     return result;
   },

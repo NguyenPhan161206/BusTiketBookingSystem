@@ -11,9 +11,23 @@ const logger = require('../src/utils/logger');
     logger.info('SEED_ON_START=false - bỏ qua seed.');
     return;
   }
-  if ((await db.schema.hasTable('bookings')) && (await db('bookings').first('id'))) {
-    logger.info('Đã có dữ liệu đặt vé - bỏ qua việc nạp lại dữ liệu mẫu.');
-    return;
+  const businessTables = [
+    'users',
+    'stations',
+    'station_points',
+    'routes',
+    'seat_layouts',
+    'buses',
+    'news',
+    'faqs',
+    'trips',
+    'bookings',
+  ];
+  for (const table of businessTables) {
+    if (await db(table).first('id')) {
+      logger.info('Đã có dữ liệu nghiệp vụ - bỏ qua việc nạp lại dữ liệu mẫu.');
+      return;
+    }
   }
   const [files] = await db.seed.run();
   logger.info(`Đã chạy ${files.length} file seed.`);

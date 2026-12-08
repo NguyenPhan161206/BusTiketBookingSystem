@@ -12,6 +12,9 @@ const transporter = nodemailer.createTransport({
   host: config.mail.host,
   port: config.mail.port,
   secure: config.mail.secure,
+  connectionTimeout: 15_000,
+  greetingTimeout: 15_000,
+  socketTimeout: 45_000,
   auth: config.mail.user ? { user: config.mail.user, pass: config.mail.password } : undefined,
 });
 

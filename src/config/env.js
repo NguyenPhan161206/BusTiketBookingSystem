@@ -16,12 +16,14 @@ const toInt = (value, fallback) => {
 
 const env = process.env.NODE_ENV || 'development';
 const port = toInt(process.env.PORT, 3000);
+const chatbotAiEnabled = toBool(process.env.CHATBOT_AI_ENABLED);
 
 const config = {
   env,
   isProduction: env === 'production',
   isTest: env === 'test',
   port,
+  host: process.env.APP_HOST || (chatbotAiEnabled ? '127.0.0.1' : undefined),
   appUrl: process.env.APP_URL || `http://localhost:${port}`,
 
   session: {
@@ -53,6 +55,11 @@ const config = {
 
   rateLimit: {
     max: toInt(process.env.RATE_LIMIT_MAX, 1000),
+  },
+
+  chatbot: {
+    enabled: chatbotAiEnabled,
+    apiKey: (process.env.GEMINI_API_KEY || '').trim(),
   },
 
   seedOnStart: toBool(process.env.SEED_ON_START),

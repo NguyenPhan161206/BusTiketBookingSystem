@@ -1,4 +1,5 @@
 const express = require('express');
+const { cancellationPolicy, seatHoldPolicy, checkInPolicy } = require('./ticket-terms');
 
 const router = express.Router();
 
@@ -14,7 +15,13 @@ router.get('/pages/contact', (_req, res) => {
 });
 
 router.get('/pages/terms', (_req, res) => {
-  res.render('catalog/static-pages/terms', { layout: 'static', title: 'Điều khoản sử dụng' });
+  res.render('catalog/static-pages/terms', {
+    layout: 'static',
+    title: 'Điều khoản sử dụng',
+    cancellationPolicy,
+    seatHoldPolicy,
+    checkInPolicy,
+  });
 });
 
 router.get('/pages/privacy', (_req, res) => {

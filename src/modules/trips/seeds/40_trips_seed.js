@@ -7,6 +7,7 @@ const Station = require('../../catalog/stations/stations.model');
 const PickupPoint = require('../../catalog/pickup-points/pickup-points.model');
 const Route = require('../../catalog/routes/routes.model');
 const Bus = require('../../catalog/buses/buses.model');
+const { parseJsonArray } = require('../utils/trip-formatters');
 
 const VN_OFFSET = '+07:00';
 
@@ -118,6 +119,13 @@ exports.seed = async function (knex) {
 
   const routes = await Route.getAllActive();
   const buses = await Bus.getAllActive();
+  const layouts = await knex('seat_layouts').select('id', 'layout_data');
+  const capacities = new Map(
+    layouts.map((layout) => [
+      layout.id,
+      parseJsonArray(layout.layout_data).filter((seat) => seat.isActive !== false).length,
+    ]),
+  );
 
   if (!routes.length || !buses.length) {
     return;
@@ -160,6 +168,8 @@ exports.seed = async function (knex) {
     tripPayloads.push({
       route_id: route.id,
       bus_id: bus.id,
+      seat_capacity_at_publish:
+        status === 'draft' ? null : capacities.get(bus.seat_layout_id) || null,
       departure_time: departure,
       arrival_time: arrival,
       price: price || route.base_price,

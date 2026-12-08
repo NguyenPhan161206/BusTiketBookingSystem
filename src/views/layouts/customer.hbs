@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{csrfToken}}">
   <title>{{#if title}}{{title}} | {{/if}}{{appName}}</title>
+  <link rel="icon" type="image/png" href="/images/bus-ticket-logo.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/trips.css">
+  <link rel="stylesheet" href="/css/chatbot.css?v=2">
   {{{_sections.head}}}
 </head>
 <body class="d-flex flex-column min-vh-100">
   <header class="sticky-top">
     <nav class="navbar navbar-expand-lg bg-white border-bottom shadow-sm">
       <div class="container">
-        <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="/">
-          <span aria-hidden="true">🚌</span>
-          <span>{{appName}}</span>
+        <a class="navbar-brand fs-6 fw-bold text-primary d-flex align-items-center gap-2" href="/">
+          {{> brand}}
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#customerNavbar"
           aria-controls="customerNavbar" aria-expanded="false" aria-label="Mở menu">
@@ -52,6 +53,9 @@
             {{#if currentUser}}
               {{#if (eq currentUser.role "admin")}}
                 <a class="btn btn-sm btn-outline-dark" href="/admin">Trang quản trị</a>
+              {{/if}}
+              {{#if (eq currentUser.role "staff")}}
+                <a class="btn btn-sm btn-outline-dark" href="/staff">Soát vé</a>
               {{/if}}
 
               <div class="dropdown">
@@ -93,8 +97,7 @@
       <div class="row g-4 pb-4 border-bottom border-secondary">
         <div class="col-12 col-md-6 col-lg-4">
           <div class="fw-bold fs-5 mb-2 d-flex align-items-center gap-2">
-            <span aria-hidden="true">🚌</span>
-            <span>{{appName}}</span>
+            {{> brand}}
           </div>
           <p class="small text-secondary mb-0">
             Nền tảng đặt vé xe khách liên tỉnh trực tuyến. Tìm chuyến nhanh chóng, chọn ghế trực quan,
@@ -137,8 +140,12 @@
     </div>
   </footer>
 
+  {{#unless (activeIf '/staff')}}
+    {{> chatbot}}
+  {{/unless}}
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/js/app.js"></script>
+  <script src="/js/chatbot.js?v=2"></script>
   {{{_sections.scripts}}}
 </body>
 </html>

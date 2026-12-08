@@ -1,14 +1,11 @@
 const express = require('express');
+const { requireAuth } = require('../../middlewares/auth');
 const { ok } = require('../../utils/apiResponse');
 const bookingService = require('./booking.service');
+const tickets = require('../operations/e-tickets/tickets.service');
+const createError = require('http-errors');
 
 const router = express.Router();
-
-const accessFor = (req) => ({
-  user: req.session.user,
-  sessionId: req.sessionID,
-  codes: req.session.guestBookingCodes,
-});
 
 const bookingPath = (code) => '/bookings/' + encodeURIComponent(code);
 const checkoutPath = (code) => bookingPath(code) + '/checkout';
@@ -27,10 +24,12 @@ function noStore(_req, res, next) {
 }
 
 router.use(['/booking', '/bookings', '/payment', '/lookup', '/api/seats'], noStore);
+router.use(['/bookings', '/payment', '/lookup'], requireAuth);
 
 router.get('/booking/:tripId', async (req, res) => {
   const { trip, decks } = await bookingService.getSeatMap(req.params.tripId);
-  res.render('bookings/seat-map', { title: 'Chọn ghế', trip, decks });
+  const title = req.session.user ? 'Chọn ghế' : 'Sơ đồ ghế';
+  res.render('bookings/seat-map', { title, trip, decks });
 });
 
 router.get('/api/seats/:tripId', async (req, res) => {
@@ -41,12 +40,12 @@ router.get('/api/seats/:tripId', async (req, res) => {
   );
 });
 
-router.post('/booking/:tripId/hold', async (req, res) => {
+router.post('/booking/:tripId/hold', requireAuth, async (req, res) => {
   try {
     const booking = await bookingService.holdSeats(
       req.params.tripId,
       req.body?.seatCodes,
-      accessFor(req),
+      req.session.user.id,
     );
     return res.redirect(303, checkoutPath(booking.code));
   } catch (error) {
@@ -57,7 +56,7 @@ router.post('/booking/:tripId/hold', async (req, res) => {
 });
 
 async function renderCheckout(req, res, values, error) {
-  const bundle = await bookingService.getCheckout(req.params.code, accessFor(req));
+  const bundle = await bookingService.getCheckout(req.params.code, req.session.user.id);
   const { booking, seats, stops, canContinue } = bundle;
   if (!canContinue) return res.redirect(303, bookingPath(booking.code));
 
@@ -96,7 +95,7 @@ router.get('/bookings/:code/checkout', (req, res) => renderCheckout(req, res));
 
 router.post('/bookings/:code/checkout', async (req, res) => {
   try {
-    await bookingService.saveCheckout(req.params.code, accessFor(req), req.body);
+    await bookingService.saveCheckout(req.params.code, req.session.user.id, req.body);
     return res.redirect(303, paymentPath(req.params.code));
   } catch (error) {
     if (error.status === 422) return renderCheckout(req, res, req.body, error.message);
@@ -107,7 +106,7 @@ router.post('/bookings/:code/checkout', async (req, res) => {
 router.get('/payment/:code', async (req, res) => {
   const { booking, seats, canContinue } = await bookingService.getBooking(
     req.params.code,
-    accessFor(req),
+    req.session.user.id,
   );
   if (!canContinue) return res.redirect(303, bookingPath(booking.code));
   if (!booking.contact_email) return res.redirect(303, checkoutPath(booking.code));
@@ -120,7 +119,7 @@ router.get('/payment/:code', async (req, res) => {
 });
 
 router.post('/payment/:code', async (req, res) => {
-  const paid = await bookingService.pay(req.params.code, accessFor(req), req.body?.outcome);
+  const paid = await bookingService.pay(req.params.code, req.session.user.id, req.body?.outcome);
   if (paid) return res.redirect(303, bookingPath(req.params.code));
   req.flash(
     'warning',
@@ -130,7 +129,10 @@ router.post('/payment/:code', async (req, res) => {
 });
 
 router.get('/bookings/:code', async (req, res) => {
-  const bundle = await bookingService.getBooking(req.params.code, accessFor(req));
+  const bundle = await bookingService.getBooking(req.params.code, req.session.user.id);
+  if (bundle.booking.status === 'paid' && bundle.seats.some((seat) => !seat.ticket_token)) {
+    bundle.seats = await tickets.issueForBooking(bundle.booking);
+  }
   res.render('bookings/detail', {
     ...bundle,
     title: 'Chi tiết đặt vé',
@@ -139,8 +141,19 @@ router.get('/bookings/:code', async (req, res) => {
   });
 });
 
+router.get('/bookings/:code/tickets/:seatId', async (req, res) => {
+  const { booking, seats } = await bookingService.getBooking(req.params.code, req.session.user.id);
+  if (booking.status !== 'paid') throw createError(404, 'Không tìm thấy vé có hiệu lực.');
+  const seat = seats.find(({ id }) => String(id) === req.params.seatId);
+  if (!seat) throw createError(404, 'Không tìm thấy hành khách trong đơn.');
+  const issued = seat.ticket_token
+    ? seat
+    : (await tickets.issueForBooking(booking)).find(({ id }) => id === seat.id);
+  res.type('png').send(await tickets.qrImage(issued.ticket_token));
+});
+
 router.post('/bookings/:code/cancel', async (req, res) => {
-  await bookingService.cancel(req.params.code, accessFor(req));
+  await bookingService.cancel(req.params.code, req.session.user.id);
   res.redirect(303, bookingPath(req.params.code));
 });
 
@@ -150,11 +163,11 @@ router.get('/lookup', (_req, res) => {
 
 router.post('/lookup', async (req, res) => {
   try {
-    const booking = await bookingService.lookup(req.body?.code, req.body?.email, accessFor(req));
-    if (!booking.user_id) {
-      const codes = req.session.guestBookingCodes || [];
-      req.session.guestBookingCodes = [...new Set([...codes, booking.code])].slice(-20);
-    }
+    const booking = await bookingService.lookup(
+      req.body?.code,
+      req.body?.email,
+      req.session.user.id,
+    );
     return res.redirect(303, bookingPath(booking.code));
   } catch (error) {
     if (![404, 422].includes(error.status)) throw error;

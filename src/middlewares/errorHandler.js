@@ -37,8 +37,7 @@ function errorHandler(err, req, res, _next) {
     return res.json({ success: false, data: null, message });
   }
 
-  const layout =
-    req.path.startsWith('/admin') || req.path.startsWith('/staff') ? 'admin' : 'customer';
+  const layout = req.path.startsWith('/admin') ? 'admin' : 'customer';
   return res.render(status === 404 ? 'errors/404' : 'errors/error', {
     layout,
     title: status === 404 ? 'Không tìm thấy trang' : 'Lỗi',

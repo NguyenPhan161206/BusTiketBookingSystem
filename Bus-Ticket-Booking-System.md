@@ -4,8 +4,9 @@
   - Khách hàng tìm chuyến xe với gợi ý điểm đi, điểm đến tự động (autocomplete), lọc và sắp xếp kết quả.
   - Chọn ghế trên sơ đồ ghế trực quan; trạng thái ghế được cập nhật liên tục trong lúc chọn.
   - Đặt vé trọn vẹn: chọn điểm đón/trả, nhập thông tin hành khách, thanh toán (cổng thanh toán giả lập) và nhận vé điện tử qua email; hủy vé theo chính sách.
-  - Đặt vé không cần tài khoản (guest checkout) và tra cứu vé bằng mã đặt chỗ.
-  - Trợ lý ảo (chatbot) hỗ trợ tìm chuyến, tra cứu vé và giải đáp chính sách.
+  - Khách vãng lai có thể xem lịch chạy, giá vé và sơ đồ ghế. Khách hàng đăng nhập để giữ ghế, đặt vé và tra cứu đơn của mình.
+  - Mỗi hành khách có một mã QR. Hệ thống gửi một email cho mỗi đơn thanh toán thành công, kèm QR của từng hành khách.
+  - Bong bóng chat Trợ lý Bus Ticket hỗ trợ tìm chuyến, tra cứu vé của mình và giải đáp chính sách từ dữ liệu dự án.
   - Quản trị viên quản lý bến xe, tuyến, xe, chuyến, đặt chỗ, tin tức, người dùng; nhân viên soát vé (check-in) hành khách.
   - Thống kê doanh thu, số vé bán, tỉ lệ lấp đầy theo thời gian và theo tuyến.
 - Quy mô: nhóm 5 sinh viên. Các chức năng được chia thành 5 nhóm full stack có khối lượng tương đương; mỗi thành viên phụ trách trọn vẹn một nhóm.
@@ -18,19 +19,18 @@
 
 | Vai trò | Mô tả | Quyền chính |
 |---|---|---|
-| Khách vãng lai (guest) | Người dùng chưa đăng nhập | Tìm chuyến, xem chi tiết chuyến, đặt vé không cần tài khoản, tra cứu và hủy vé bằng mã đặt chỗ, xem tin tức, dùng trợ lý ảo. |
-| Khách hàng (customer) | Người dùng đã đăng ký và xác thực email | Các quyền của khách vãng lai; quản lý hồ sơ; xem lịch sử đặt vé; hủy vé theo chính sách. |
-| Nhân viên (staff) | Nhân viên nhà xe tại bến | Xem danh sách hành khách của chuyến, soát vé (check-in). |
-| Quản trị viên (admin) | Người quản lý hệ thống | Toàn quyền: quản lý danh mục, chuyến, đặt chỗ, nội dung, người dùng; xem báo cáo. |
+| Khách vãng lai (guest) | Người dùng chưa đăng nhập | Tìm chuyến, xem chi tiết, giá và sơ đồ ghế, đọc tin tức, hỏi trợ lý về chuyến và chính sách. |
+| Khách hàng (customer) | Người dùng đã đăng ký và xác thực email | Quản lý hồ sơ, giữ ghế, đặt vé, xem lịch sử, tra cứu và hủy đơn của mình theo chính sách. |
+| Nhân viên (staff) | Tài xế hoặc lơ xe được phân công | Xem hành khách và sơ đồ ghế của chuyến phụ trách, tra cứu và soát từng vé, đổi hoặc hoán đổi ghế. |
+| Quản trị viên (admin) | Người quản lý hệ thống | Quản lý danh mục, chuyến, đặt chỗ, nội dung và người dùng. Phân công nhân viên, gửi lại email vé, hủy đơn theo chính sách và xem báo cáo. |
 
 ## 2. Luồng nghiệp vụ chính
 
 - **Thiết lập hệ thống:** admin đăng nhập → tạo bến xe, điểm đón/trả → tạo tuyến và điểm dừng → khai báo sơ đồ ghế, xe → lập lịch chuyến.
 - **Đăng ký tài khoản:** đăng ký → xác thực email → đăng nhập → xem lịch sử đặt vé.
 - **Đặt vé (khách hàng):** tìm chuyến → chọn chuyến → chọn ghế → nhập thông tin → thanh toán → nhận vé điện tử.
-- **Đặt vé (khách vãng lai):** tìm chuyến → chọn chuyến → chọn ghế → nhập thông tin (không cần tài khoản) → thanh toán → nhận vé điện tử → tra cứu vé bằng mã đặt chỗ.
-- **Vận hành chuyến:** admin tạo chuyến → gán xe → cấu hình điểm dừng → mở bán (active) → hành khách đặt vé → nhân viên soát vé → xe xuất bến (departed) → hoàn thành chuyến (completed).
-- Trạng thái của chuyến và đặt chỗ thay đổi theo sơ đồ sau:
+- **Vận hành chuyến** bắt đầu từ lập lịch, gán xe và cấu hình điểm đón/trả. Khi mở bán, hệ thống ghi sức chứa. Nhân viên được phân công có thể soát từng hành khách và đổi ghế khi chuyến đang mở bán hoặc đã xuất bến. Mã QR của hành khách giữ nguyên qua các lần đổi ghế.
+- **Báo cáo vận hành** dùng ngày theo múi giờ `Asia/Ho_Chi_Minh`. Doanh thu thuần bằng tiền thu trừ tiền hoàn theo ngày giao dịch. Vé bán đếm số ghế theo ngày thanh toán. Tỉ lệ lấp đầy lấy ghế đã thanh toán còn hiệu lực chia cho sức chứa theo ngày khởi hành của chuyến mở bán, đã xuất bến hoặc đã hoàn thành.
 
 **Trip lifecycle**
 
@@ -38,6 +38,7 @@
 stateDiagram-v2
     [*] --> draft
     draft --> active : bus + stops ready
+    draft --> cancelled : cancel draft
     active --> cancelled : cancel trip (refund 100%)
     active --> departed : departure time
     departed --> completed : arrived
@@ -49,16 +50,14 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    state "checked-in (tickets)" as checked_in
     [*] --> pending : hold seats (10 min)
     pending --> expired : hold timeout
     pending --> paid : payment success
-    paid --> checked_in : ticket scanned
     paid --> cancelled : cancel ≥ 24h / trip cancelled
     pending --> cancelled : user cancels
 ```
 
-*Hình 1. Vòng đời của chuyến (trip) và đặt chỗ (booking)*
+Từng hành khách trong đơn đã thanh toán bắt đầu ở trạng thái **Chưa soát**, rồi chuyển thành **Đã soát** khi nhân viên xác nhận.
 
 ## 3. Phân chia nhóm chức năng
 

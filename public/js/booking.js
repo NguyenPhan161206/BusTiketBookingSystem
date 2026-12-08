@@ -1,15 +1,12 @@
 'use strict';
 
-const seatForm = document.querySelector('[data-seat-map]');
+const seatMap = document.querySelector('[data-seat-map]');
 
-if (seatForm) {
-  const notice = seatForm.querySelector('[data-seat-notice]');
-  const inputs = new Map(
-    Array.from(seatForm.querySelectorAll('input[name="seatCodes"]'), (input) => [
-      input.value,
-      input,
-    ]),
-  );
+if (seatMap) {
+  const seatForm = seatMap.querySelector('#hold-seats');
+  const submitButton = seatForm?.querySelector('button[type="submit"]');
+  const notice = seatMap.querySelector('[data-seat-notice]');
+  const cells = seatMap.querySelectorAll('[data-seat-code]');
   const stateLabels = {
     available: 'Trống',
     pending: 'Đang giữ',
@@ -17,8 +14,8 @@ if (seatForm) {
     unavailable: 'Không mở bán',
   };
 
-  seatForm.addEventListener('submit', (event) => {
-    const selected = seatForm.querySelectorAll('input[name="seatCodes"]:checked').length;
+  seatForm?.addEventListener('submit', (event) => {
+    const selected = seatMap.querySelectorAll('input[name="seatCodes"]:checked').length;
     if (selected < 1 || selected > 8) {
       event.preventDefault();
       notice.textContent = 'Vui lòng chọn từ 1 đến 8 ghế.';
@@ -27,11 +24,11 @@ if (seatForm) {
 
   const timer = window.setInterval(async () => {
     if (document.hidden) return;
-    const result = await window.api(seatForm.dataset.seatMap);
+    const result = await window.api(seatMap.dataset.seatMap);
     if (!result.success) {
       if (result.status === 409 || result.status === 404) {
         notice.textContent = 'Chuyến xe hiện không nhận đặt vé.';
-        seatForm.querySelector('button[type="submit"]').disabled = true;
+        if (submitButton) submitButton.disabled = true;
         window.clearInterval(timer);
       }
       return;
@@ -39,11 +36,12 @@ if (seatForm) {
 
     let selectionChanged = false;
     const states = new Map(result.data.map(({ code, state }) => [code, state]));
-    for (const [code, input] of inputs) {
-      const state = states.get(code) || 'unavailable';
-      const cell = input.closest('[data-state]');
+    for (const cell of cells) {
+      const state = states.get(cell.dataset.seatCode) || 'unavailable';
       cell.dataset.state = state;
       cell.querySelector('[data-seat-state]').textContent = stateLabels[state];
+      const input = cell.querySelector('input');
+      if (!input) continue;
       input.disabled = state !== 'available';
       if (input.disabled && input.checked) {
         input.checked = false;

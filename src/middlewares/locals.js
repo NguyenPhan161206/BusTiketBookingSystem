@@ -6,6 +6,8 @@
  *   currentQuery - query string hiện tại (dùng cho phân trang, bộ lọc)
  *   appName, year
  */
+const { isChatbotAiAvailable } = require('../modules/operations/chatbot/chatbot-ai');
+
 module.exports = function locals(req, res, next) {
   res.locals.currentUser = (req.session && req.session.user) || null;
   res.locals.csrfToken = typeof req.csrfToken === 'function' ? req.csrfToken() : '';
@@ -13,5 +15,6 @@ module.exports = function locals(req, res, next) {
   res.locals.currentQuery = { ...req.query };
   res.locals.appName = 'Bus Ticket';
   res.locals.year = new Date().getFullYear();
+  res.locals.chatbotAiAvailable = isChatbotAiAvailable(req);
   next();
 };

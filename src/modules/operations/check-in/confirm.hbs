@@ -1,0 +1,17 @@
+<a class="d-inline-block mb-3" href="/staff/trips/{{trip.id}}/bookings/{{source.code}}">← Chi tiết vé</a>
+<h1 class="h3">Xác nhận {{#if target.passenger}}hoán đổi{{else}}đổi{{/if}} ghế</h1>
+<div class="card card-body">
+  <ul>
+    <li>{{source.passenger_name}} · {{source.seat_code}} → {{target.code}}</li>
+    {{#if target.passenger}}
+      <li>{{target.passenger.passenger_name}} · {{target.code}} → {{source.seat_code}}</li>
+    {{/if}}
+  </ul>
+  <form method="post" action="/staff/trips/{{trip.id}}/seats/{{source.id}}/move">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <input type="hidden" name="sourceCode" value="{{source.seat_code}}">
+    <input type="hidden" name="targetCode" value="{{target.code}}">
+    <input type="hidden" name="targetSeatId" value="{{target.passenger.id}}">
+    <button class="btn btn-primary" type="submit">Xác nhận đổi ghế</button>
+  </form>
+</div>

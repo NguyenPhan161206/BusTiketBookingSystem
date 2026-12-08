@@ -1,0 +1,58 @@
+<aside class="chatbot" aria-label="Hỗ trợ đặt vé" data-chatbot>
+  <section id="chatbot-panel" class="chatbot-panel" aria-labelledby="chatbot-title" hidden>
+    <header class="chatbot-header">
+      <h2 id="chatbot-title">Trợ lý Bus Ticket</h2>
+      <button class="chatbot-close" type="button" aria-label="Đóng trò chuyện" data-chatbot-close>×</button>
+    </header>
+    <div class="chatbot-log" role="log" aria-label="Tin nhắn" aria-relevant="additions text" data-chatbot-log>
+      <div class="chatbot-message"><p>Xin chào! Bạn cần mình hỗ trợ gì?</p></div>
+    </div>
+    <div class="chatbot-composer">
+      <div class="chatbot-modes" role="group" aria-label="Chọn tác vụ">
+        {{#if chatbotAiAvailable}}
+          <button type="button" data-chatbot-mode="message" aria-pressed="true">Hỏi tự nhiên</button>
+        {{/if}}
+        <button type="button" data-chatbot-mode="policy" aria-pressed="{{#if chatbotAiAvailable}}false{{else}}true{{/if}}">Hỏi chính sách</button>
+        <button type="button" data-chatbot-mode="trips" aria-pressed="false">Tìm chuyến</button>
+        <button type="button" data-chatbot-mode="booking" aria-pressed="false">Tra cứu vé</button>
+      </div>
+      {{#if chatbotAiAvailable}}
+        <div data-chatbot-pane="message">
+          <form class="chatbot-inline" method="post" action="/api/chatbot/message">
+            <input name="message" aria-label="Nhập câu hỏi" aria-describedby="chatbot-demo-note" placeholder="Xe từ Sài Gòn đi Đà Lạt mai?" maxlength="300" autocomplete="off" required>
+            <button class="chatbot-send" type="submit">Gửi</button>
+          </form>
+          <p class="chatbot-demo-note" id="chatbot-demo-note">Chỉ dùng dữ liệu giả trong bản demo.</p>
+        </div>
+      {{/if}}
+      <div data-chatbot-pane="policy" {{#if chatbotAiAvailable}}hidden{{/if}}>
+        <form class="chatbot-inline" method="post" action="/api/chatbot/policy">
+          <input name="question" aria-label="Câu hỏi về chính sách" placeholder="Ví dụ: Hủy vé thế nào?" maxlength="200" required>
+          <button class="chatbot-send" type="submit">Gửi</button>
+        </form>
+      </div>
+      <div data-chatbot-pane="trips" hidden>
+        <form class="chatbot-trip-form" method="post" action="/api/chatbot/trips">
+          <input name="from" aria-label="Điểm đi" placeholder="Điểm đi" maxlength="120" required>
+          <input name="to" aria-label="Điểm đến" placeholder="Điểm đến" maxlength="120" required>
+          <input type="date" name="date" aria-label="Ngày đi (không bắt buộc)">
+          <button class="chatbot-send" type="submit">Tìm chuyến</button>
+        </form>
+      </div>
+      <div data-chatbot-pane="booking" hidden>
+        {{#if currentUser}}
+          <form class="chatbot-inline" method="post" action="/api/chatbot/booking">
+            <input name="code" aria-label="Mã đặt chỗ" placeholder="Mã đặt chỗ gồm 24 ký tự" minlength="24" maxlength="24" autocomplete="off" required>
+            <button class="chatbot-send" type="submit">Tra cứu</button>
+          </form>
+        {{else}}
+          <p class="chatbot-signin"><a href="/assistant/booking">Đăng nhập để xem vé của bạn</a></p>
+        {{/if}}
+      </div>
+    </div>
+  </section>
+  <button class="chatbot-toggle" type="button" aria-expanded="false" aria-controls="chatbot-panel"
+    aria-label="Mở Trợ lý Bus Ticket" title="Trợ lý Bus Ticket" data-chatbot-toggle hidden>
+    <span class="chatbot-icon" aria-hidden="true">···</span>
+  </button>
+</aside>
