@@ -15,8 +15,16 @@
           <strong class="text-dark">{{email}}</strong>
         </p>
         <p class="small text-muted mb-4">
-          Vui lòng kiểm tra email (bao gồm cả thư mục Spam/Junk) và bấm vào liên kết xác thực để hoàn tất kích hoạt tài khoản.
+          Vui lòng kiểm tra email (bao gồm cả thư mục Spam/Junk) và bấm vào liên kết xác thực để hoàn tất kích hoạt tài khoản. Bạn chỉ có thể đăng nhập sau khi đã xác thực email.
         </p>
+
+        <form method="post" action="/auth/resend-verification" class="mb-2">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+          <input type="hidden" name="email" value="{{email}}">
+          <button type="submit" class="btn btn-primary w-100">
+            Gửi lại email xác thực
+          </button>
+        </form>
 
         <a href="/auth/login" class="btn btn-outline-primary w-100">
           Về trang Đăng nhập

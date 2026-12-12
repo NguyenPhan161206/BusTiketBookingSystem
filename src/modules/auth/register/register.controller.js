@@ -1,7 +1,6 @@
 const User = require('../users/users.model');
 const { hashPassword, generateToken } = require('../utils/password');
-const { sendMail } = require('../../../config/mailer');
-const config = require('../../../config/env');
+const { isValidEmailFormat, hasValidMailDomain, sendVerificationEmail } = require('../utils/email');
 const logger = require('../../../utils/logger');
 
 module.exports = {
@@ -13,7 +12,14 @@ module.exports = {
   },
 
   async handleRegister(req, res) {
-    const { fullName, email, phone, password, confirmPassword } = req.body;
+    const rawFullName = req.body.fullName || '';
+    const rawEmail = req.body.email || '';
+    const rawPhone = req.body.phone || '';
+    const { password, confirmPassword } = req.body;
+
+    const fullName = rawFullName.trim();
+    const email = rawEmail.trim().toLowerCase();
+    const phone = rawPhone.trim();
     const values = { fullName, email, phone };
 
     if (!fullName || !email || !password || !confirmPassword) {
@@ -24,8 +30,7 @@ module.exports = {
       });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!isValidEmailFormat(email)) {
       req.flash('danger', 'Địa chỉ email không đúng định dạng.');
       return res.render('auth/register/register', {
         title: 'Đăng ký tài khoản',
@@ -49,8 +54,29 @@ module.exports = {
       });
     }
 
+    const domainCheck = await hasValidMailDomain(email);
+    if (!domainCheck.valid) {
+      req.flash('danger', domainCheck.reason);
+      return res.render('auth/register/register', {
+        title: 'Đăng ký tài khoản',
+        values,
+      });
+    }
+
     const existingUser = await User.findByEmail(email);
     if (existingUser) {
+      if (!existingUser.email_verified_at) {
+        req.flash(
+          'warning',
+          'Email này đã được đăng ký nhưng chưa xác thực. Vui lòng kiểm tra hộp thư hoặc gửi lại liên kết xác thực tại trang Đăng nhập.',
+        );
+        return res.render('auth/login/login', {
+          title: 'Đăng nhập',
+          values: { email },
+          unverifiedEmail: email,
+        });
+      }
+
       req.flash('danger', 'Email này đã được đăng ký trong hệ thống.');
       return res.render('auth/register/register', {
         title: 'Đăng ký tài khoản',
@@ -61,10 +87,10 @@ module.exports = {
     const verificationToken = generateToken(32);
     const passwordHash = hashPassword(password);
 
-    await User.create({
-      full_name: fullName.trim(),
-      email: email.trim().toLowerCase(),
-      phone: phone ? phone.trim() : null,
+    const createdUser = await User.create({
+      full_name: fullName,
+      email,
+      phone: phone || null,
       password_hash: passwordHash,
       role: 'customer',
       is_active: true,
@@ -72,35 +98,89 @@ module.exports = {
       email_verified_at: null,
     });
 
-    const verifyUrl = `${config.appUrl}/auth/verify-email?token=${verificationToken}`;
-
     try {
-      await sendMail({
-        to: email.trim(),
-        subject: '[Bus Ticket] Xác thực tài khoản của bạn',
-        html: `
-          <div style="font-family: Arial, sans-serif; line-height: 1.6; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;">
-            <h2 style="color: #0d6efd; margin-top: 0;">Chào mừng bạn đến với Bus Ticket!</h2>
-            <p>Xin chào <strong>${fullName}</strong>,</p>
-            <p>Cảm ơn bạn đã đăng ký tài khoản. Để kích hoạt tài khoản và sử dụng đầy đủ các dịch vụ, vui lòng nhấn vào nút bên dưới để xác thực địa chỉ email:</p>
-            <p style="text-align: center; margin: 30px 0;">
-              <a href="${verifyUrl}" style="background-color: #0d6efd; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; display: inline-block;">Xác thực tài khoản</a>
-            </p>
-            <p style="color: #64748b; font-size: 14px;">Hoặc dán liên kết sau vào trình duyệt của bạn:<br>
-              <a href="${verifyUrl}" style="color: #0d6efd; word-break: break-all;">${verifyUrl}</a>
-            </p>
-            <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-            <p style="color: #94a3b8; font-size: 12px; margin-bottom: 0;">Nếu bạn không thực hiện đăng ký này, vui lòng bỏ qua email này.</p>
-          </div>
-        `,
+      await sendVerificationEmail({
+        to: email,
+        fullName,
+        token: verificationToken,
       });
     } catch (err) {
-      logger.error(`Lỗi khi gửi email xác thực: ${err.message}`);
+      logger.error(`Lỗi khi gửi email xác thực tới ${email}: ${err.message}`);
+      try {
+        await User.deleteById(createdUser.id);
+      } catch (deleteErr) {
+        logger.error(
+          `Không thể hoàn tác tài khoản ${createdUser.id} sau khi gửi email thất bại: ${deleteErr.message}`,
+        );
+      }
+      req.flash(
+        'danger',
+        'Không thể gửi email xác thực đến địa chỉ này. Vui lòng kiểm tra lại email thật và cấu hình SMTP rồi thử đăng ký lại.',
+      );
+      return res.render('auth/register/register', {
+        title: 'Đăng ký tài khoản',
+        values,
+      });
     }
 
     return res.render('auth/register/verify-notice', {
-      title: 'Đăng ký thành công',
-      email: email.trim(),
+      title: 'Xác thực email',
+      email,
+    });
+  },
+
+  async resendVerification(req, res) {
+    const email = (req.body.email || '').trim().toLowerCase();
+
+    if (!isValidEmailFormat(email)) {
+      req.flash('danger', 'Địa chỉ email không đúng định dạng.');
+      return res.redirect('/auth/login');
+    }
+
+    const user = await User.findByEmail(email);
+    if (!user || !user.is_active) {
+      req.flash(
+        'info',
+        'Nếu địa chỉ email tồn tại và chưa được xác thực, liên kết xác thực mới đã được gửi đến hộp thư của bạn.',
+      );
+      return res.redirect('/auth/login');
+    }
+
+    if (user.email_verified_at) {
+      req.flash('info', 'Tài khoản này đã được xác thực email. Bạn có thể đăng nhập ngay.');
+      return res.redirect('/auth/login');
+    }
+
+    const domainCheck = await hasValidMailDomain(user.email);
+    if (!domainCheck.valid) {
+      req.flash('danger', domainCheck.reason);
+      return res.redirect('/auth/login');
+    }
+
+    const verificationToken = generateToken(32);
+    await User.update(user.id, {
+      email_verification_token: verificationToken,
+    });
+
+    try {
+      await sendVerificationEmail({
+        to: user.email,
+        fullName: user.full_name,
+        token: verificationToken,
+      });
+    } catch (err) {
+      logger.error(`Lỗi khi gửi lại email xác thực tới ${user.email}: ${err.message}`);
+      req.flash(
+        'danger',
+        'Không thể gửi lại email xác thực lúc này. Vui lòng kiểm tra cấu hình SMTP và thử lại sau.',
+      );
+      return res.redirect('/auth/login');
+    }
+
+    req.flash('success', 'Đã gửi lại liên kết xác thực. Vui lòng kiểm tra hộp thư của bạn.');
+    return res.render('auth/register/verify-notice', {
+      title: 'Xác thực email',
+      email: user.email,
     });
   },
 
@@ -113,7 +193,7 @@ module.exports = {
 
     const user = await User.findByVerificationToken(token);
     if (!user) {
-      req.flash('danger', 'Liên kết xác thực không hợp lệ hoặc đã hết hạn.');
+      req.flash('danger', 'Liên kết xác thực không hợp lệ hoặc đã được sử dụng.');
       return res.redirect('/auth/login');
     }
 
