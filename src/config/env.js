@@ -48,6 +48,7 @@ const config = {
     password: process.env.SMTP_PASSWORD || '',
     from: process.env.MAIL_FROM || 'Bus Ticket <no-reply@busticket.local>',
     brevoApiKey: (process.env.BREVO_API_KEY || '').trim(),
+    resendApiKey: (process.env.RESEND_API_KEY || '').trim(),
   },
 
   upload: {

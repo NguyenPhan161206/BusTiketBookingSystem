@@ -2,6 +2,7 @@
  * Gửi email dùng chung (xác thực tài khoản, vé điện tử...).
  *   const { sendMail } = require('../../../config/mailer');
  *   await sendMail({ to, subject, html, text, attachments });
+ * - Nếu đặt RESEND_API_KEY: gửi qua Resend HTTPS API (cổng 443, chạy tốt trên Render Free).
  * - Nếu đặt BREVO_API_KEY: gửi qua Brevo HTTPS API (cổng 443, chạy tốt trên Render Free).
  * - Nếu không: gửi qua SMTP (dev dùng Mailpit http://localhost:8025).
  */
@@ -83,7 +84,52 @@ async function sendViaBrevo({ to, subject, html, text, attachments }) {
   return data;
 }
 
+async function sendViaResend({ to, subject, html, text, attachments }) {
+  const recipients = (Array.isArray(to) ? to : String(to || '').split(','))
+    .map((email) => email.trim())
+    .filter(Boolean);
+
+  const payload = {
+    from: config.mail.from,
+    to: recipients,
+    subject,
+    html,
+    text,
+  };
+
+  const resendAttachments = normalizeBrevoAttachments(attachments)?.map((item) => ({
+    filename: item.name,
+    content: item.content,
+  }));
+  if (resendAttachments && resendAttachments.length > 0) {
+    payload.attachments = resendAttachments;
+  }
+
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${config.mail.resendApiKey}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text().catch(() => '');
+    throw new Error(`Resend API error (${response.status}): ${errorBody || response.statusText}`);
+  }
+
+  const data = await response.json().catch(() => ({}));
+  logger.info(`Mail sent via Resend API to ${to}: ${subject}`);
+  return data;
+}
+
 async function sendMail({ to, subject, html, text, attachments }) {
+  if (config.mail.resendApiKey) {
+    return sendViaResend({ to, subject, html, text, attachments });
+  }
+
   if (config.mail.brevoApiKey) {
     return sendViaBrevo({ to, subject, html, text, attachments });
   }
