@@ -44,6 +44,16 @@
           </button>
         </form>
 
+        {{#if unverifiedEmail}}
+          <form method="post" action="/auth/resend-verification" class="mt-3">
+            <input type="hidden" name="_csrf" value="{{csrfToken}}">
+            <input type="hidden" name="email" value="{{unverifiedEmail}}">
+            <button type="submit" class="btn btn-outline-warning w-100 py-2 fw-semibold">
+              Gửi lại email xác thực
+            </button>
+          </form>
+        {{/if}}
+
         <div class="text-center mt-4">
           <span class="text-secondary small">Chưa có tài khoản?</span>
           <a href="/auth/register" class="text-decoration-none fw-semibold small ms-1">Đăng ký ngay</a>

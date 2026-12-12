@@ -31,15 +31,26 @@ async function refreshSessionUser(req, res, next) {
   sessionUser.fullName = user.full_name;
   sessionUser.email = user.email;
   sessionUser.role = user.role;
+  sessionUser.emailVerified = true;
   res.locals.currentUser = sessionUser;
   return next();
 }
 
 /**
- * Middleware bắt buộc phải đăng nhập.
+ * Middleware bắt buộc phải đăng nhập và đã xác thực email.
  */
 function requireAuth(req, res, next) {
   if (req.session && req.session.user) {
+    if (req.session.user.emailVerified === false) {
+      if (isApiOrAjaxRequest(req)) {
+        return fail(res, 'Vui lòng xác thực email trước khi tiếp tục', 403);
+      }
+      req.flash('warning', 'Vui lòng xác thực email trước khi tiếp tục.');
+      return req.session.destroy(() => {
+        res.clearCookie('bts.sid');
+        return res.redirect('/auth/login');
+      });
+    }
     return next();
   }
 
@@ -68,6 +79,16 @@ function requireRole(...roles) {
       }
       req.flash('warning', 'Vui lòng đăng nhập để tiếp tục');
       return res.redirect('/auth/login');
+    }
+
+    if (req.session.user.emailVerified === false) {
+      if (isApiOrAjaxRequest(req)) {
+        return fail(res, 'Vui lòng xác thực email trước khi tiếp tục', 403);
+      }
+      return req.session.destroy(() => {
+        res.clearCookie('bts.sid');
+        return res.redirect('/auth/login');
+      });
     }
 
     if (!roles.includes(req.session.user.role)) {

@@ -44,11 +44,12 @@ module.exports = {
     if (!user.email_verified_at) {
       req.flash(
         'warning',
-        'Tài khoản của bạn chưa được xác thực email. Vui lòng kiểm tra hộp thư để kích hoạt tài khoản.',
+        'Tài khoản của bạn chưa được xác thực email. Vui lòng kiểm tra hộp thư và nhấn liên kết xác thực trước khi đăng nhập.',
       );
       return res.render('auth/login/login', {
         title: 'Đăng nhập',
         values,
+        unverifiedEmail: user.email,
       });
     }
 
@@ -65,6 +66,7 @@ module.exports = {
         fullName: user.full_name,
         email: user.email,
         role: user.role,
+        emailVerified: true,
       };
 
       if (typeof req.csrfToken === 'function') {

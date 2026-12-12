@@ -49,6 +49,10 @@ const UserModel = {
     return user;
   },
 
+  deleteById(id) {
+    return db(TABLE).where({ id }).del();
+  },
+
   list({ page = 1, perPage = 10, search = '', role = '', status = '' } = {}) {
     let query = db(TABLE).select(
       'id',
