@@ -3,6 +3,14 @@ const User = require('./users.model');
 const { hashPassword } = require('../utils/password');
 const { parsePageParams } = require('../../../utils/paginate');
 
+function renderWithFlash(res, view, type, message, data = {}) {
+  const existing = Array.isArray(res.locals.flashMessages) ? res.locals.flashMessages : [];
+  return res.render(view, {
+    ...data,
+    flashMessages: [...existing, { type, message }],
+  });
+}
+
 module.exports = {
   async list(req, res) {
     const { page, perPage } = parsePageParams(req.query);
@@ -40,31 +48,46 @@ module.exports = {
     const values = { fullName, email, phone, role };
 
     if (!fullName || !email || !password) {
-      req.flash('danger', 'Vui lòng điền đầy đủ họ tên, email và mật khẩu.');
-      return res.render('auth/users/create', {
-        layout: 'admin',
-        title: 'Thêm tài khoản mới',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/users/create',
+        'danger',
+        'Vui lòng điền đầy đủ họ tên, email và mật khẩu.',
+        {
+          layout: 'admin',
+          title: 'Thêm tài khoản mới',
+          values,
+        },
+      );
     }
 
     if (password.length < 6) {
-      req.flash('danger', 'Mật khẩu phải có ít nhất 6 ký tự.');
-      return res.render('auth/users/create', {
-        layout: 'admin',
-        title: 'Thêm tài khoản mới',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/users/create',
+        'danger',
+        'Mật khẩu phải có ít nhất 6 ký tự.',
+        {
+          layout: 'admin',
+          title: 'Thêm tài khoản mới',
+          values,
+        },
+      );
     }
 
     const existingUser = await User.findByEmail(email);
     if (existingUser) {
-      req.flash('danger', 'Email này đã tồn tại trong hệ thống.');
-      return res.render('auth/users/create', {
-        layout: 'admin',
-        title: 'Thêm tài khoản mới',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/users/create',
+        'danger',
+        'Email này đã tồn tại trong hệ thống.',
+        {
+          layout: 'admin',
+          title: 'Thêm tài khoản mới',
+          values,
+        },
+      );
     }
 
     const passwordHash = hashPassword(password);

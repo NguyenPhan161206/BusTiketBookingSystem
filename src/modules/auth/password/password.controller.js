@@ -4,6 +4,14 @@ const { sendMail } = require('../../../config/mailer');
 const config = require('../../../config/env');
 const logger = require('../../../utils/logger');
 
+function renderWithFlash(res, view, type, message, data = {}) {
+  const existing = Array.isArray(res.locals.flashMessages) ? res.locals.flashMessages : [];
+  return res.render(view, {
+    ...data,
+    flashMessages: [...existing, { type, message }],
+  });
+}
+
 module.exports = {
   showForgotPassword(req, res) {
     res.render('auth/password/forgot', {
@@ -15,11 +23,16 @@ module.exports = {
   async handleForgotPassword(req, res) {
     const { email } = req.body;
     if (!email) {
-      req.flash('danger', 'Vui lòng nhập địa chỉ email của bạn.');
-      return res.render('auth/password/forgot', {
-        title: 'Quên mật khẩu',
-        values: {},
-      });
+      return renderWithFlash(
+        res,
+        'auth/password/forgot',
+        'danger',
+        'Vui lòng nhập địa chỉ email của bạn.',
+        {
+          title: 'Quên mật khẩu',
+          values: {},
+        },
+      );
     }
 
     const user = await User.findByEmail(email);
@@ -95,24 +108,33 @@ module.exports = {
     }
 
     if (!password || !confirmPassword) {
-      req.flash('danger', 'Vui lòng nhập đầy đủ thông tin mật khẩu mới.');
-      return res.render('auth/password/reset', {
-        title: 'Đặt lại mật khẩu',
-        token,
-      });
+      return renderWithFlash(
+        res,
+        'auth/password/reset',
+        'danger',
+        'Vui lòng nhập đầy đủ thông tin mật khẩu mới.',
+        {
+          title: 'Đặt lại mật khẩu',
+          token,
+        },
+      );
     }
 
     if (password.length < 6) {
-      req.flash('danger', 'Mật khẩu phải có tối thiểu 6 ký tự.');
-      return res.render('auth/password/reset', {
-        title: 'Đặt lại mật khẩu',
-        token,
-      });
+      return renderWithFlash(
+        res,
+        'auth/password/reset',
+        'danger',
+        'Mật khẩu phải có tối thiểu 6 ký tự.',
+        {
+          title: 'Đặt lại mật khẩu',
+          token,
+        },
+      );
     }
 
     if (password !== confirmPassword) {
-      req.flash('danger', 'Mật khẩu xác nhận không khớp.');
-      return res.render('auth/password/reset', {
+      return renderWithFlash(res, 'auth/password/reset', 'danger', 'Mật khẩu xác nhận không khớp.', {
         title: 'Đặt lại mật khẩu',
         token,
       });

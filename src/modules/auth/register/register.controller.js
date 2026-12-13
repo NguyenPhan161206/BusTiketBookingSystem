@@ -3,6 +3,14 @@ const { hashPassword, generateToken } = require('../utils/password');
 const { isValidEmailFormat, hasValidMailDomain, sendVerificationEmail } = require('../utils/email');
 const logger = require('../../../utils/logger');
 
+function renderWithFlash(res, view, type, message, data = {}) {
+  const existing = Array.isArray(res.locals.flashMessages) ? res.locals.flashMessages : [];
+  return res.render(view, {
+    ...data,
+    flashMessages: [...existing, { type, message }],
+  });
+}
+
 module.exports = {
   showRegisterForm(req, res) {
     res.render('auth/register/register', {
@@ -23,41 +31,60 @@ module.exports = {
     const values = { fullName, email, phone };
 
     if (!fullName || !email || !password || !confirmPassword) {
-      req.flash('danger', 'Vui lòng điền đầy đủ các trường thông tin bắt buộc.');
-      return res.render('auth/register/register', {
-        title: 'Đăng ký tài khoản',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/register/register',
+        'danger',
+        'Vui lòng điền đầy đủ các trường thông tin bắt buộc.',
+        {
+          title: 'Đăng ký tài khoản',
+          values,
+        },
+      );
     }
 
     if (!isValidEmailFormat(email)) {
-      req.flash('danger', 'Địa chỉ email không đúng định dạng.');
-      return res.render('auth/register/register', {
-        title: 'Đăng ký tài khoản',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/register/register',
+        'danger',
+        'Địa chỉ email không đúng định dạng.',
+        {
+          title: 'Đăng ký tài khoản',
+          values,
+        },
+      );
     }
 
     if (password.length < 6) {
-      req.flash('danger', 'Mật khẩu phải có ít nhất 6 ký tự.');
-      return res.render('auth/register/register', {
-        title: 'Đăng ký tài khoản',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/register/register',
+        'danger',
+        'Mật khẩu phải có ít nhất 6 ký tự.',
+        {
+          title: 'Đăng ký tài khoản',
+          values,
+        },
+      );
     }
 
     if (password !== confirmPassword) {
-      req.flash('danger', 'Mật khẩu xác nhận không khớp.');
-      return res.render('auth/register/register', {
-        title: 'Đăng ký tài khoản',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/register/register',
+        'danger',
+        'Mật khẩu xác nhận không khớp.',
+        {
+          title: 'Đăng ký tài khoản',
+          values,
+        },
+      );
     }
 
     const domainCheck = await hasValidMailDomain(email);
     if (!domainCheck.valid) {
-      req.flash('danger', domainCheck.reason);
-      return res.render('auth/register/register', {
+      return renderWithFlash(res, 'auth/register/register', 'danger', domainCheck.reason, {
         title: 'Đăng ký tài khoản',
         values,
       });
@@ -66,22 +93,29 @@ module.exports = {
     const existingUser = await User.findByEmail(email);
     if (existingUser) {
       if (!existingUser.email_verified_at) {
-        req.flash(
+        return renderWithFlash(
+          res,
+          'auth/login/login',
           'warning',
           'Email này đã được đăng ký nhưng chưa xác thực. Vui lòng kiểm tra hộp thư hoặc gửi lại liên kết xác thực tại trang Đăng nhập.',
+          {
+            title: 'Đăng nhập',
+            values: { email },
+            unverifiedEmail: email,
+          },
         );
-        return res.render('auth/login/login', {
-          title: 'Đăng nhập',
-          values: { email },
-          unverifiedEmail: email,
-        });
       }
 
-      req.flash('danger', 'Email này đã được đăng ký trong hệ thống.');
-      return res.render('auth/register/register', {
-        title: 'Đăng ký tài khoản',
-        values,
-      });
+      return renderWithFlash(
+        res,
+        'auth/register/register',
+        'danger',
+        'Email này đã được đăng ký trong hệ thống.',
+        {
+          title: 'Đăng ký tài khoản',
+          values,
+        },
+      );
     }
 
     const verificationToken = generateToken(32);
@@ -113,14 +147,16 @@ module.exports = {
           `Không thể hoàn tác tài khoản ${createdUser.id} sau khi gửi email thất bại: ${deleteErr.message}`,
         );
       }
-      req.flash(
+      return renderWithFlash(
+        res,
+        'auth/register/register',
         'danger',
-        'Không thể gửi email xác thực đến địa chỉ này. Vui lòng kiểm tra lại email thật và cấu hình SMTP rồi thử đăng ký lại.',
+        'Không thể gửi email xác thực đến địa chỉ này. Vui lòng kiểm tra lại email thật và cấu hình gửi email rồi thử đăng ký lại.',
+        {
+          title: 'Đăng ký tài khoản',
+          values,
+        },
       );
-      return res.render('auth/register/register', {
-        title: 'Đăng ký tài khoản',
-        values,
-      });
     }
 
     return res.render('auth/register/verify-notice', {
@@ -172,16 +208,21 @@ module.exports = {
       logger.error(`Lỗi khi gửi lại email xác thực tới ${user.email}: ${err.message}`);
       req.flash(
         'danger',
-        'Không thể gửi lại email xác thực lúc này. Vui lòng kiểm tra cấu hình SMTP và thử lại sau.',
+        'Không thể gửi lại email xác thực lúc này. Vui lòng kiểm tra cấu hình gửi email và thử lại sau.',
       );
       return res.redirect('/auth/login');
     }
 
-    req.flash('success', 'Đã gửi lại liên kết xác thực. Vui lòng kiểm tra hộp thư của bạn.');
-    return res.render('auth/register/verify-notice', {
-      title: 'Xác thực email',
-      email: user.email,
-    });
+    return renderWithFlash(
+      res,
+      'auth/register/verify-notice',
+      'success',
+      'Đã gửi lại liên kết xác thực. Vui lòng kiểm tra hộp thư của bạn.',
+      {
+        title: 'Xác thực email',
+        email: user.email,
+      },
+    );
   },
 
   async verifyEmail(req, res) {
