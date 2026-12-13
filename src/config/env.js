@@ -18,6 +18,18 @@ const env = process.env.NODE_ENV || 'development';
 const port = toInt(process.env.PORT, 3000);
 const chatbotAiEnabled = toBool(process.env.CHATBOT_AI_ENABLED);
 
+const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
+const brevoApiKey = (process.env.BREVO_API_KEY || '').trim();
+const gmailAppsScriptUrl = (process.env.GMAIL_APPS_SCRIPT_URL || '').trim();
+const gmailAppsScriptSecret = (process.env.GMAIL_APPS_SCRIPT_SECRET || '').trim();
+const rawMailFrom = (process.env.MAIL_FROM || '')
+  .trim()
+  .replace(/^["']|["']$/g, '')
+  .trim();
+const defaultMailFrom = resendApiKey
+  ? 'Bus Ticket <onboarding@resend.dev>'
+  : 'Bus Ticket <no-reply@busticket.local>';
+
 const config = {
   env,
   isProduction: env === 'production',
@@ -46,9 +58,11 @@ const config = {
     secure: toBool(process.env.SMTP_SECURE),
     user: process.env.SMTP_USER || '',
     password: process.env.SMTP_PASSWORD || '',
-    from: process.env.MAIL_FROM || 'Bus Ticket <no-reply@busticket.local>',
-    brevoApiKey: (process.env.BREVO_API_KEY || '').trim(),
-    resendApiKey: (process.env.RESEND_API_KEY || '').trim(),
+    from: rawMailFrom || defaultMailFrom,
+    brevoApiKey,
+    resendApiKey,
+    gmailAppsScriptUrl,
+    gmailAppsScriptSecret,
   },
 
   upload: {
