@@ -105,7 +105,7 @@ router.post('/api/chatbot/booking', requireAuth, controller.booking);
  *       422: { description: Tin nhắn không hợp lệ }
  *       429: { description: Hết hạn mức }
  *       502: { description: Gemini lỗi hoặc trả dữ liệu sai }
- *       503: { description: Gemini chưa bật cho demo local }
+ *       503: { description: Gemini chưa bật cho demo local hoặc đang quá tải }
  *       504: { description: Gemini quá thời gian chờ }
  */
 router.post('/api/chatbot/message', controller.message);

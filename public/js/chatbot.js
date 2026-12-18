@@ -13,13 +13,32 @@
   const sendButtons = panel.querySelectorAll('button[type=submit]');
   const loginLink = { label: 'Đăng nhập để xem vé', href: '/assistant/booking' };
   const useForms = 'Bạn có thể dùng Tìm chuyến, Hỏi chính sách hoặc Tra cứu vé.';
+  const viewport = window.visualViewport;
+
+  function fitVisibleViewport() {
+    if (!viewport || panel.hidden || viewport.scale !== 1) return;
+    const bottomInset = Math.max(
+      0,
+      document.documentElement.clientHeight - viewport.height - viewport.offsetTop,
+    );
+    widget.style.setProperty('--chatbot-keyboard-inset', `${bottomInset}px`);
+    widget.style.setProperty('--chatbot-viewport-height', `${viewport.height}px`);
+  }
+
+  viewport?.addEventListener('resize', fitVisibleViewport);
+  viewport?.addEventListener('scroll', fitVisibleViewport);
 
   function setOpen(open) {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Thu gọn Trợ lý Bus Ticket' : 'Mở Trợ lý Bus Ticket');
+    if (open) fitVisibleViewport();
+    else {
+      widget.style.removeProperty('--chatbot-keyboard-inset');
+      widget.style.removeProperty('--chatbot-viewport-height');
+    }
     const focusTarget = open ? close : toggle;
-    focusTarget.focus();
+    focusTarget.focus({ preventScroll: true });
   }
 
   function selectMode(name, focus = true) {

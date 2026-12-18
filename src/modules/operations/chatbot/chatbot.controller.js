@@ -11,7 +11,13 @@ const {
 } = require('../../catalog/static-pages/ticket-terms');
 const { getBooking } = require('../../bookings/booking.service');
 const { parseDay } = require('../date-range');
-const { classify, isChatbotAiAvailable, privateBookingDetails, useQuota } = require('./chatbot-ai');
+const {
+  classify,
+  classifyLocally,
+  isChatbotAiAvailable,
+  privateBookingDetails,
+  useQuota,
+} = require('./chatbot-ai');
 
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 const commonWords = new Set([
@@ -188,6 +194,7 @@ function bookingForm(res, { code, email } = {}) {
 
 const aiErrors = {
   provider_quota: [429, 'Gemini đã hết hạn mức.'],
+  provider_unavailable: [503, 'Gemini đang quá tải.'],
   provider_error: [502, 'Gemini đang gặp lỗi.'],
   invalid_output: [502, 'Gemini trả dữ liệu không hợp lệ.'],
   timeout: [504, 'Gemini phản hồi quá thời gian chờ.'],
@@ -213,8 +220,13 @@ async function message(req, res) {
       return fail(res, 'Chatbot đã hết lượt hỏi trong hạn mức demo.', 429);
     }
 
-    const { intent, error } = await classify(inputText);
-    if (error) {
+    const result = await classify(inputText);
+    const { error } = result;
+    const intent =
+      error === 'provider_unavailable' || error === 'timeout'
+        ? classifyLocally(inputText)
+        : result.intent;
+    if (!intent) {
       const [status, reply] = aiErrors[error];
       return fail(res, reply, status);
     }

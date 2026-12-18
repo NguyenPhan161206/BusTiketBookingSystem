@@ -230,9 +230,33 @@ test('Chatbot tiếng Việt qua HTTP với Gemini giả lập', async (t) => {
   });
 
   await t.test(
-    'JSON lỗi, ngày sai, quota nhà cung cấp và timeout mỗi lần chỉ gọi một lượt',
+    'Gemini quá tải vẫn tra cứu câu rõ nghĩa từ PostgreSQL và FAQ',
     async () => {
       advance(3);
+      const calls = requestLog.length;
+      outcome = 503;
+      const policy = await send('Hành lý ký gửi được mấy kg?');
+      assert.equal(policy.status, 200);
+      assert.deepEqual(policy.data.entries[0].details, ['Tối đa 20 kg ký gửi.']);
+
+      const trip = await send('Xe từ Sài Gòn đi Đà Lạt mai?');
+      assert.equal(trip.status, 200);
+      const filters = trips.mock.calls.at(-1).arguments[0];
+      assert.equal(filters.from, 'Sài Gòn');
+      assert.equal(filters.to, 'Đà Lạt');
+      assert.equal(filters.date, '2026-12-10');
+
+      const unsupported = await send('Xe từ Sài Gòn đi Đà Lạt ngày 30/2');
+      assert.equal(unsupported.status, 503);
+      assert.equal(requestLog.length - calls, 3);
+      assert.equal(metadataLog.at(-1).providerStatus, 503);
+    },
+  );
+
+  await t.test(
+    'JSON lỗi, ngày sai, quota nhà cung cấp và timeout mỗi lần chỉ gọi một lượt',
+    async () => {
+      advance(4);
       const calls = requestLog.length;
       outcome = '{JSON sai}';
       assert.equal((await send('Tìm chuyến đi Đà Lạt')).status, 502);
@@ -241,13 +265,13 @@ test('Chatbot tiếng Việt qua HTTP với Gemini giả lập', async (t) => {
       outcome = 429;
       assert.equal((await send('Hỏi hành lý')).status, 429);
       outcome = 'timeout';
-      assert.equal((await send('Hỏi hành lý lần nữa')).status, 504);
+      assert.equal((await send('Xem tình hình chuyến xe')).status, 504);
       assert.equal(requestLog.length - calls, 4);
       assert.deepEqual(
         metadataLog.slice(-4).map(({ error }) => error),
         ['invalid_output', 'invalid_output', 'provider_quota', 'timeout'],
       );
-      assert.ok(metadataLog.at(-1).durationMs >= 5900);
+      assert.ok(metadataLog.at(-1).durationMs >= 11_900);
       assert.equal(metadataLog.at(-4).tokens, 81);
     },
   );
@@ -255,7 +279,7 @@ test('Chatbot tiếng Việt qua HTTP với Gemini giả lập', async (t) => {
   await t.test(
     'Quota tiến trình, giới hạn theo IP kết nối và reset lúc nửa đêm Việt Nam',
     async () => {
-      advance(4);
+      advance(5);
       outcome = { intent: 'unsupported' };
       for (let i = 1; i <= 5; i += 1) assert.equal((await send('Ngoài phạm vi')).status, 200);
       assert.equal(

@@ -1,10 +1,14 @@
 const config = require('../../../config/env');
 const logger = require('../../../utils/logger');
-const { addDaysToDateStr, getTodayDateStr } = require('../../trips/utils/trip-formatters');
+const {
+  addDaysToDateStr,
+  getTodayDateStr,
+  removeVietnameseTones,
+} = require('../../trips/utils/trip-formatters');
 const { parseDay } = require('../date-range');
 
-const endpoint =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent';
+const model = 'gemini-3.1-flash-lite';
+const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 const intents = ['trips', 'policy', 'booking', 'unsupported'];
 const topics = ['overview', 'cancellation', 'luggage', 'booking', 'payment', 'e_ticket', 'other'];
 const relativeDays = ['today', 'tomorrow', 'day_after_tomorrow'];
@@ -108,12 +112,32 @@ function validateIntent(value, today) {
   return value;
 }
 
+function classifyLocally(message) {
+  const trip = message.normalize('NFC').match(
+    /^(?:(?:tìm|tim)\s+)?(?:(?:xe|chuyến|chuyen)\s+)?(?:từ|tu)\s+([\p{L}\p{M} .'-]+?)\s+(?:đi|di|đến|den)\s+([\p{L}\p{M} .'-]+?)\s+(hôm nay|hom nay|(?:ngày |ngay )?mai|ngày kia|ngay kia|mốt|mot)[?!.]?$/iu,
+  );
+  if (trip) {
+    const [, from, to, relativeDay] = trip;
+    const day = removeVietnameseTones(relativeDay);
+    const date = day === 'hom nay' ? 'today' : day.endsWith('mai') ? 'tomorrow' : 'day_after_tomorrow';
+    return validateIntent({ intent: 'trips', from, to, date }, getTodayDateStr());
+  }
+
+  const question = removeVietnameseTones(message);
+  if (/\bhanh ly\b/.test(question)) return { intent: 'policy', topic: 'luggage' };
+  if (/\b(huy ve|hoan tien|hoan ve)\b/.test(question)) {
+    return { intent: 'policy', topic: 'cancellation' };
+  }
+  return null;
+}
+
 async function classify(message) {
   const started = performance.now();
   const today = getTodayDateStr();
-  const signal = AbortSignal.timeout(6000);
+  const signal = AbortSignal.timeout(12_000);
   let error;
   let tokens;
+  let providerStatus;
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
@@ -133,8 +157,9 @@ async function classify(message) {
       }),
       signal,
     });
+    providerStatus = response.status;
     if (!response.ok) {
-      error = response.status === 429 ? 'provider_quota' : 'provider_error';
+      error = { 429: 'provider_quota', 503: 'provider_unavailable' }[providerStatus] || 'provider_error';
       return { error };
     }
     error = 'invalid_output';
@@ -158,10 +183,16 @@ async function classify(message) {
     error = signal.aborted ? 'timeout' : error || 'provider_error';
     return { error };
   } finally {
-    const metadata = { error, durationMs: Math.round(performance.now() - started), tokens };
+    const metadata = {
+      model,
+      providerStatus,
+      error,
+      durationMs: Math.round(performance.now() - started),
+      tokens,
+    };
     if (error) logger.warn('chatbot_ai', metadata);
     else logger.info('chatbot_ai', metadata);
   }
 }
 
-module.exports = { classify, isChatbotAiAvailable, privateBookingDetails, useQuota };
+module.exports = { classify, classifyLocally, isChatbotAiAvailable, privateBookingDetails, useQuota };
