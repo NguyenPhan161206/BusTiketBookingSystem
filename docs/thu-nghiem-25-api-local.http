@@ -1,0 +1,203 @@
+# HƯỚNG DẪN: Mở file trong VS Code với extension REST Client (humao.rest-client).
+# Bấm Send Request ngay trên từng request. Không cần sao chép URL hoặc mật khẩu.
+# Môi trường: ứng dụng QA local 3187. Dữ liệu gửi lên làm thay đổi database local.
+# Chuẩn bị: chạy A1, sau đó A2 hoặc A3. REST Client tự giữ cookie trong VS Code.
+# Sau khi đổi tài khoản, dùng CSRF token của lần đăng nhập MỚI NHẤT.
+# Cập nhật @csrf bên dưới bằng data.csrfToken trong phản hồi đăng nhập gần nhất.
+# Lưu ý: Không đưa token, cookie hoặc mật khẩu vào ảnh và báo cáo.
+# Các ID bằng 0 và mã đơn DEMO_CAN_THAY là chỗ bạn phải thay bằng dữ liệu demo thực tế.
+# Đặc biệt không thay các ID này bằng tài khoản, tuyến, chuyến hoặc đơn quan trọng.
+
+@baseUrl = http://localhost:3187
+@csrf = THAY_BANG_TOKEN_SAU_KHI_DANG_NHAP
+@demoUserId = 0
+@demoRouteId = 0
+@demoTripId = 0
+@bookingCode = DEMO_CAN_THAY
+
+### A1. Lấy CSRF token ban đầu. Chạy lại trước mỗi lần đăng nhập.
+# @name getCsrf
+GET {{baseUrl}}/api/auth/csrf
+
+### A2. Đăng nhập ADMIN (API #21). Chạy A1 trước; sau đó cập nhật @csrf.
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-CSRF-Token: {{getCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "admin@busticket.local",
+  "password": "Admin@123"
+}
+
+### A3. Đăng nhập CUSTOMER (cùng API #21). Chạy A1 trước; sau đó cập nhật @csrf.
+# @name loginCustomer
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+X-CSRF-Token: {{getCsrf.response.body.$.data.csrfToken}}
+
+{
+  "email": "customer@busticket.local",
+  "password": "Customer@123"
+}
+
+### #01. Danh sách người dùng — admin; thành công dự kiến 200.
+GET {{baseUrl}}/api/users?page=1&perPage=5&sort=name
+
+### #01. Ca lỗi — admin; role không hợp lệ, dự kiến 400.
+GET {{baseUrl}}/api/users?role=invalid
+
+### #02. Chi tiết người dùng — admin; thay demoUserId.
+GET {{baseUrl}}/api/users/{{demoUserId}}
+
+### #03. Tạo người dùng demo — admin; đổi email nếu đã tồn tại.
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "fullName": "Người dùng thử API",
+  "email": "api-demo@example.test",
+  "password": "MatKhauDemo123",
+  "phone": "0900000000",
+  "role": "customer"
+}
+
+### #04. Sửa người dùng — admin; chỉ dùng ID tài khoản demo vừa tạo.
+PUT {{baseUrl}}/api/users/{{demoUserId}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "fullName": "Người dùng thử đã cập nhật"
+}
+
+### #05. Vô hiệu hóa người dùng — admin; chỉ dùng ID tài khoản demo vừa tạo.
+DELETE {{baseUrl}}/api/users/{{demoUserId}}
+X-CSRF-Token: {{csrf}}
+
+### #06. Danh sách tuyến; có phân trang.
+GET {{baseUrl}}/api/routes?page=1&perPage=5&sort=name
+
+### #07. Chi tiết tuyến mẫu đang có ID 1.
+GET {{baseUrl}}/api/routes/1
+
+### #08. Tạo tuyến demo — admin; thay 0 bằng ID hai bến khác nhau chưa có tuyến cùng chiều.
+POST {{baseUrl}}/api/routes
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "name": "Tuyến thử API",
+  "origin_station_id": 0,
+  "destination_station_id": 0,
+  "distance_km": 120,
+  "duration_minutes": 180,
+  "base_price": 200000,
+  "status": "active"
+}
+
+### #09. Sửa tuyến demo — admin; thay demoRouteId bằng ID vừa tạo.
+PUT {{baseUrl}}/api/routes/{{demoRouteId}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "base_price": 220000
+}
+
+### #10. Xóa tuyến demo chưa được tham chiếu — admin.
+DELETE {{baseUrl}}/api/routes/{{demoRouteId}}
+X-CSRF-Token: {{csrf}}
+
+### #11. Tìm chuyến — đổi ngày theo lịch dữ liệu local.
+GET {{baseUrl}}/api/trips/search?date=2026-12-27&page=1&perPage=5
+
+### #12. Chi tiết chuyến — thay demoTripId bằng ID chuyến tìm được.
+GET {{baseUrl}}/api/trips/{{demoTripId}}
+
+### #13. Tạo chuyến nháp demo — admin; kiểm tra ngày và lịch xe trước khi gửi.
+POST {{baseUrl}}/api/trips
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "route_id": 1,
+  "departure_time": "2027-01-10T08:00",
+  "price": 320000,
+  "status": "draft",
+  "notes": "Chuyến nháp thử API"
+}
+
+### #14. Sửa chuyến nháp demo — admin; thay demoTripId bằng ID chuyến vừa tạo.
+PUT {{baseUrl}}/api/trips/{{demoTripId}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "price": 330000
+}
+
+### #15. Xóa chuyến nháp demo chưa có lịch sử đặt vé — admin.
+DELETE {{baseUrl}}/api/trips/{{demoTripId}}
+X-CSRF-Token: {{csrf}}
+
+### #16. Danh sách đơn — admin xem tất cả; customer xem đơn của mình.
+GET {{baseUrl}}/api/bookings?page=1&perPage=5
+
+### #17. Chi tiết đơn — thay bookingCode bằng mã đơn demo thuộc tài khoản.
+GET {{baseUrl}}/api/bookings/{{bookingCode}}
+
+### #18. Giữ ghế — CUSTOMER; chọn chuyến đang mở bán và ghế còn trống.
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "tripId": 0,
+  "seatCodes": ["A01"]
+}
+
+### #19. Lưu thông tin đơn — CUSTOMER chủ đơn; thay mã đơn và ID điểm đón/trả theo chuyến.
+PUT {{baseUrl}}/api/bookings/{{bookingCode}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "action": "checkout",
+  "contactName": "Khách thử API",
+  "contactEmail": "customer@example.test",
+  "contactPhone": "0900000000",
+  "pickupStopId": 0,
+  "dropoffStopId": 0,
+  "passengerNames": ["Khách thử API"]
+}
+
+### #19. Thanh toán giả lập — CUSTOMER chủ đơn; hoàn tất checkout trước.
+PUT {{baseUrl}}/api/bookings/{{bookingCode}}
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{
+  "action": "pay",
+  "outcome": "success"
+}
+
+### #20. Hủy đơn demo — CUSTOMER chủ đơn hoặc admin; có thể phát sinh hoàn tiền giả lập.
+DELETE {{baseUrl}}/api/bookings/{{bookingCode}}
+X-CSRF-Token: {{csrf}}
+
+### #21. Đăng nhập — dùng A2 hoặc A3 phía trên.
+
+### #22. Đăng xuất phiên hiện tại; dùng @csrf của lần đăng nhập gần nhất.
+POST {{baseUrl}}/api/auth/logout
+X-CSRF-Token: {{csrf}}
+
+### #23. Báo cáo doanh thu — admin; điều chỉnh khoảng ngày nếu cần.
+GET {{baseUrl}}/api/reports/revenue?from=2026-12-01&to=2027-01-31
+
+### #24. Báo cáo lấp đầy — admin.
+GET {{baseUrl}}/api/reports/occupancy?from=2026-12-01&to=2027-01-31
+
+### #25. Báo cáo khách hàng — admin.
+GET {{baseUrl}}/api/reports/customers?from=2026-12-01&to=2027-01-31&limit=10
