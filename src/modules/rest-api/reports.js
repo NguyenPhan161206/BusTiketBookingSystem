@@ -19,32 +19,13 @@ function selectSummary(fields, report) {
 }
 
 async function customerSummary({ start, end, routeId, limit }) {
-  const payments = db('booking_payments as payment')
-    .where('payment.created_at', '>=', start)
-    .where('payment.created_at', '<', end)
-    .groupBy('payment.booking_id')
-    .select('payment.booking_id')
-    .select(db.raw("SUM(CASE WHEN kind = 'charge' THEN amount ELSE -amount END) AS net"))
-    .select(db.raw("BOOL_OR(kind = 'charge') AS purchased"));
-  const seats = db('booking_seats')
-    .groupBy('booking_id')
-    .select('booking_id')
-    .count({ seat_count: '*' });
-  const query = db('bookings as booking')
-    .join('users as customer', 'customer.id', 'booking.user_id')
-    .join('trips as trip', 'trip.id', 'booking.trip_id')
-    .join(payments.as('payments'), 'payments.booking_id', 'booking.id')
-    .leftJoin(seats.as('seats'), 'seats.booking_id', 'booking.id')
-    .select('customer.id', 'customer.full_name')
-    .select(db.raw('COUNT(*) FILTER (WHERE payments.purchased) AS orders'))
-    .select(db.raw('COALESCE(SUM(seats.seat_count) FILTER (WHERE payments.purchased), 0) AS seats'))
-    .select(db.raw('SUM(payments.net) AS net'))
-    .groupBy('customer.id', 'customer.full_name')
-    .orderBy('net', 'desc')
-    .orderBy('customer.id')
-    .limit(limit);
-  if (routeId) query.where('trip.route_id', routeId);
-  return (await query).map((row) => ({
+  const { rows } = await db.raw('SELECT * FROM fn_report_customers(?, ?, ?, ?)', [
+    start,
+    end,
+    routeId || null,
+    limit,
+  ]);
+  return rows.map((row) => ({
     ...row,
     orders: Number(row.orders),
     seats: Number(row.seats),

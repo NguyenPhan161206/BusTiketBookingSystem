@@ -28,13 +28,7 @@ async function loadReport(query) {
   const { rows } = await db.raw(
     `
     WITH payments AS (
-      SELECT to_char(p.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS day, t.route_id,
-        SUM(CASE WHEN p.kind = 'charge' THEN p.amount ELSE 0 END) AS collected,
-        SUM(CASE WHEN p.kind = 'refund' THEN p.amount ELSE 0 END) AS refunded,
-        SUM(CASE WHEN p.kind = 'charge' THEN (SELECT count(*) FROM booking_seats s WHERE s.booking_id = b.id) ELSE 0 END) AS sold
-      FROM booking_payments p JOIN bookings b ON b.id = p.booking_id JOIN trips t ON t.id = b.trip_id
-      WHERE p.created_at >= :start AND p.created_at < :end AND (CAST(:route AS integer) IS NULL OR t.route_id = :route)
-      GROUP BY 1, t.route_id
+      SELECT * FROM fn_report_revenue(:start, :end, CAST(:route AS integer))
     ), occupancy AS (
       SELECT to_char(t.departure_time AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS day, t.route_id,
         SUM(t.seat_capacity_at_publish) AS capacity,
