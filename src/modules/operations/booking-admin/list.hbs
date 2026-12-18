@@ -17,7 +17,7 @@
 <div class="table-responsive">
   <table class="table table-striped align-middle">
     <thead><tr><th scope="col">Mã đặt chỗ</th><th scope="col">Chuyến</th><th scope="col">Liên hệ</th><th scope="col">Trạng thái</th><th scope="col">Số tiền</th></tr></thead>
-    <tbody>
+    <tbody data-rest-list="bookings">
       {{#each bookings}}
         <tr><td><a href="/admin/bookings/{{code}}">{{code}}</a></td><td>{{trip_name}} · {{formatDate departure_time "datetime"}}</td><td>{{contact_name}}</td><td>{{label}}</td><td>{{formatCurrency total_amount}}</td></tr>
       {{else}}
@@ -26,4 +26,4 @@
     </tbody>
   </table>
 </div>
-{{> pagination pagination=pagination}}
+<div data-rest-pagination="bookings">{{> pagination pagination=pagination}}</div>

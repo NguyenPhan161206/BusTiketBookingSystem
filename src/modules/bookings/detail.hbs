@@ -1,7 +1,7 @@
 {{#section "head"}}<link rel="stylesheet" href="/css/booking.css">{{/section}}
 {{#if canContinue}}{{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}{{/if}}
 
-<div class="booking-document-page">
+<div class="booking-document-page" data-api-entity="/api/bookings/{{booking.code}}">
   <a class="booking-document-back" href="/account/bookings"><span aria-hidden="true">←</span> Lịch sử đặt vé</a>
 
   <article class="booking-document" aria-labelledby="booking-document-title">
@@ -15,7 +15,7 @@
       <dl class="booking-document-reservation">
         <div class="booking-document-reference">
           <dt>Mã đặt chỗ</dt>
-          <dd>{{booking.code}}</dd>
+          <dd data-api-field="code">{{booking.code}}</dd>
         </div>
         <div class="booking-document-field">
           <dt>Trạng thái</dt>
@@ -54,9 +54,9 @@
       {{#if (eq booking.status "paid")}}
         <div class="row g-2 mt-2">
           {{#each seats}}
-            <details class="col-12 col-md-6">
+            <details class="col-12 col-md-6 booking-ticket-qr">
               <summary>Mã QR ghế {{seat_code}} · {{passenger_name}}</summary>
-              <img class="d-block" width="180" height="180" loading="lazy" src="/bookings/{{../booking.code}}/tickets/{{id}}" alt="Mã QR vé ghế {{seat_code}}">
+              <img class="d-block img-fluid" width="180" height="180" loading="lazy" src="/bookings/{{../booking.code}}/tickets/{{id}}" alt="Mã QR vé ghế {{seat_code}}">
               <small class="text-break">Mã nhập tay: <code>{{ticket_token}}</code></small>
             </details>
           {{/each}}
@@ -105,7 +105,7 @@
     {{/unless}}
   {{/if}}
 
-  <div class="booking-document-actions">
+  <div class="booking-document-actions booking-actions">
     {{#if canContinue}}
       <a class="btn btn-primary" href="/bookings/{{booking.code}}/checkout">Tiếp tục đặt vé</a>
     {{/if}}
@@ -113,7 +113,7 @@
     {{#if canCancel}}
       <details class="booking-document-cancel">
         <summary class="text-danger">Hủy vé</summary>
-        <form method="post" action="/bookings/{{booking.code}}/cancel" class="mt-2">
+        <form method="post" action="/bookings/{{booking.code}}/cancel" data-rest-url="/api/bookings/{{booking.code}}" data-rest-method="DELETE" class="mt-2">
           <input type="hidden" name="_csrf" value="{{csrfToken}}">
           <button type="submit" class="btn btn-outline-danger">Xác nhận hủy vé</button>
         </form>

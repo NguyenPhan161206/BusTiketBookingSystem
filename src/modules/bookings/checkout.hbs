@@ -1,38 +1,39 @@
+{{#section "head"}}<link rel="stylesheet" href="/css/booking.css">{{/section}}
 {{#section "scripts"}}<script src="/js/booking.js"></script>{{/section}}
 <h1 class="h3">Thông tin đặt vé</h1>
 <p>{{booking.trip_name}} · {{formatDate booking.departure_time "datetime"}}</p>
 <p>Giữ ghế đến <strong data-hold-until="{{expiresAt}}">{{formatDate booking.hold_expires_at "datetime"}}</strong>.</p>
 {{#if error}}<p class="alert alert-danger" role="alert">{{error}}</p>{{/if}}
 
-<form class="row g-3" method="post" action="/bookings/{{booking.code}}/checkout">
+<form class="row g-3" method="post" action="/bookings/{{booking.code}}/checkout" data-rest-url="/api/bookings/{{booking.code}}" data-rest-method="PUT" data-api-action="checkout" data-array="passengerNames" data-rest-next="/payment/{code}" data-api-entity="/api/bookings/{{booking.code}}">
   <input type="hidden" name="_csrf" value="{{csrfToken}}">
   <div class="col-md-6">
     <label class="form-label" for="pickup">Điểm đón</label>
-    <select class="form-select" id="pickup" name="pickupStopId" required>
+    <select class="form-select" id="pickup" name="pickupStopId" data-api-field="pickup_stop_id" required>
       <option value="">Chọn điểm đón</option>
       {{#each pickupStops}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{point_name}} · {{point_address}}</option>{{/each}}
     </select>
   </div>
   <div class="col-md-6">
     <label class="form-label" for="dropoff">Điểm trả</label>
-    <select class="form-select" id="dropoff" name="dropoffStopId" required>
+    <select class="form-select" id="dropoff" name="dropoffStopId" data-api-field="dropoff_stop_id" required>
       <option value="">Chọn điểm trả</option>
       {{#each dropoffStops}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{point_name}} · {{point_address}}</option>{{/each}}
     </select>
   </div>
   <div class="col-md-4">
     <label class="form-label" for="contact-name">Họ tên liên hệ</label>
-    <input class="form-control" id="contact-name" name="contactName" value="{{contactName}}"
+    <input class="form-control" id="contact-name" name="contactName" data-api-field="contact_name" value="{{contactName}}"
            maxlength="120" autocomplete="name" required>
   </div>
   <div class="col-md-4">
     <label class="form-label" for="contact-email">Email liên hệ</label>
-    <input class="form-control" id="contact-email" name="contactEmail" value="{{contactEmail}}"
+    <input class="form-control" id="contact-email" name="contactEmail" data-api-field="contact_email" value="{{contactEmail}}"
            type="email" maxlength="254" autocomplete="email" required>
   </div>
   <div class="col-md-4">
     <label class="form-label" for="contact-phone">Số điện thoại</label>
-    <input class="form-control" id="contact-phone" name="contactPhone" value="{{contactPhone}}"
+    <input class="form-control" id="contact-phone" name="contactPhone" data-api-field="contact_phone" value="{{contactPhone}}"
            type="tel" maxlength="24" autocomplete="tel" required>
   </div>
   <fieldset class="col-12">
@@ -49,7 +50,9 @@
   </fieldset>
   <div class="col-12">
     <p class="fw-semibold">Tổng tiền {{formatCurrency booking.total_amount}}</p>
-    <button class="btn btn-primary" type="submit" data-requires-hold>Tiếp tục thanh toán</button>
-    <a class="btn btn-outline-secondary" href="/bookings/{{booking.code}}">Xem đơn đặt vé</a>
+    <div class="booking-actions">
+      <button class="btn btn-primary" type="submit" data-requires-hold>Tiếp tục thanh toán</button>
+      <a class="btn btn-outline-secondary" href="/bookings/{{booking.code}}">Xem đơn đặt vé</a>
+    </div>
   </div>
 </form>

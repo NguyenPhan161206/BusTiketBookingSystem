@@ -61,10 +61,15 @@
     var controller = new AbortController();
     currentRequest = controller;
     loadingBar?.classList.remove('d-none');
+    loadingBar?.classList.remove('alert-danger');
+    if (loadingBar) loadingBar.textContent = 'Đang cập nhật danh sách chuyến xe...';
     try {
-      var response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) throw new Error('Không thể tải kết quả tìm chuyến.');
-      var documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
+      var params = new URL(url, window.location.origin).searchParams;
+      params.set('view', 'cards');
+      var response = await fetch('/api/trips/search?' + params, { signal: controller.signal });
+      var result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Không thể tải kết quả tìm chuyến.');
+      var documentResult = new DOMParser().parseFromString(result.data.html, 'text/html');
       if (controller.signal.aborted) return;
       for (var target of [
         resultsContainer,
@@ -78,9 +83,14 @@
       if (window.location.pathname + window.location.search !== url)
         window.history.pushState({}, '', url);
     } catch (error) {
-      if (error.name !== 'AbortError') window.location.assign(url);
+      if (error.name !== 'AbortError' && loadingBar) {
+        loadingBar.textContent = error.message || 'Không thể tải kết quả tìm chuyến.';
+        loadingBar.classList.add('alert-danger');
+      }
     } finally {
-      if (currentRequest === controller) loadingBar?.classList.add('d-none');
+      if (currentRequest === controller && !loadingBar?.classList.contains('alert-danger')) {
+        loadingBar?.classList.add('d-none');
+      }
     }
   }
 
@@ -108,6 +118,7 @@
   if (filterForm) {
     filterForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      window.bootstrap.Offcanvas.getInstance(document.getElementById('tripSearchFilters'))?.hide();
       fetchTripsAjax();
     });
   }
@@ -154,6 +165,7 @@
     fetchTripsAjax(link.pathname + link.search);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+  fetchTripsAjax(window.location.pathname + window.location.search);
   window.addEventListener('popstate', function () {
     window.location.reload();
   });

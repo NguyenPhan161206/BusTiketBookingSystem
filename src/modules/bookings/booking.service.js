@@ -154,10 +154,11 @@ function isValidPair(pickup, dropoff) {
   );
 }
 
-async function getBooking(rawCode, userId) {
+async function getBooking(rawCode, userId, { admin = false } = {}) {
   const code = codeFor(rawCode);
   const booking = await db('bookings').where({ code }).first();
-  assertAccess(booking, userId);
+  if (!booking) throw createError(404, 'Không tìm thấy đơn đặt vé.');
+  if (!admin) assertAccess(booking, userId);
   const now = new Date();
   if (currentStatus(booking, now) === 'expired' && booking.status === 'pending') {
     await expireHolds(db, now, { code });

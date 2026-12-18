@@ -6,7 +6,7 @@
   </ol>
 </nav>
 
-<div class="row g-4">
+<div class="row g-4" data-api-entity="/api/trips/{{trip.id}}">
   {{!-- Cột thông tin chi tiết chuyến --}}
   <div class="col-lg-8">
     {{!-- Thẻ tóm tắt hành trình --}}
@@ -20,7 +20,7 @@
           <span class="small text-muted">Mã chuyến #{{trip.id}}</span>
         </div>
 
-        <h1 class="h3 fw-bold mb-3">{{trip.route_name}}</h1>
+        <h1 class="h3 fw-bold mb-3" data-api-field="trip.route_name">{{trip.route_name}}</h1>
 
         <div class="row align-items-center g-3 bg-light rounded-3 p-3 mb-3">
           <div class="col-sm-4">

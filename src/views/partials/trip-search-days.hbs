@@ -1,0 +1,12 @@
+<div class="d-flex gap-2 overflow-auto pb-2 mb-3 mb-lg-4" id="searchDayTabs">
+  <button type="button" data-date=""
+    class="btn btn-sm {{#if (not query.date)}}btn-primary{{else}}btn-outline-secondary{{/if}} rounded-pill px-3 text-nowrap js-day-tab">
+    Tất cả ngày
+  </button>
+  {{#each dayTabs}}
+    <button type="button" data-date="{{dateStr}}"
+      class="btn btn-sm {{#if isActive}}btn-primary{{else}}btn-outline-secondary{{/if}} rounded-pill px-3 text-nowrap js-day-tab">
+      {{label}} ({{shortDate}})
+    </button>
+  {{/each}}
+</div>

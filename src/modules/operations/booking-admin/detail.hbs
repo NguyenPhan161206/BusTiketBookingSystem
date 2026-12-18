@@ -1,5 +1,6 @@
+<div data-api-entity="/api/bookings/{{booking.code}}">
 <a href="/admin/bookings" class="d-inline-block mb-3">← Danh sách đặt chỗ</a>
-<h1 class="h3 text-break">Đơn {{booking.code}}</h1>
+<h1 class="h3 text-break">Đơn <span data-api-field="code">{{booking.code}}</span></h1>
 <p>{{booking.trip_name}} · {{formatDate booking.departure_time "datetime"}} · <strong>{{label}}</strong></p>
 <p>{{booking.contact_name}} · {{booking.contact_email}} · {{booking.contact_phone}}</p>
 {{#if booking.pickup_name}}<p>{{booking.pickup_name}} → {{booking.dropoff_name}}</p>{{/if}}
@@ -12,7 +13,7 @@
   {{/if}}
   {{#if canCancel}}
     <details><summary class="btn btn-outline-danger">Hủy đơn</summary>
-      <form method="post" action="/admin/bookings/{{booking.code}}/cancel" class="mt-2">
+      <form method="post" action="/admin/bookings/{{booking.code}}/cancel" data-rest-url="/api/bookings/{{booking.code}}" data-rest-method="DELETE" class="mt-2">
         <input type="hidden" name="_csrf" value="{{csrfToken}}">
         <button class="btn btn-danger">Xác nhận hủy</button>
       </form>
@@ -51,4 +52,6 @@
       {{else}}<li class="list-group-item">Chưa đổi ghế.</li>{{/each}}</ul>
     </div>
   </section>
+</div>
+
 </div>

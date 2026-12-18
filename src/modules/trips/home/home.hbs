@@ -3,13 +3,13 @@
 {{/section}}
 
 {{!-- Hero & Khung tìm kiếm chuyến xe --}}
-<section class="home-hero rounded-4 p-4 p-md-5 mb-5 text-white shadow-sm">
-  <div class="row align-items-center g-4">
+<section class="home-hero rounded-4 p-3 p-sm-4 p-md-5 mb-4 mb-md-5 text-white shadow-sm">
+  <div class="row align-items-center g-3 g-md-4">
     <div class="col-lg-6">
       <h1 class="home-brand-title mb-2" lang="en">BUS TICKET</h1>
-      <p class="home-brand-tagline mb-3" lang="en">TRAVEL MADE EASY</p>
-      <p class="lead text-white text-opacity-75 mb-4">Tìm chuyến xe liên tỉnh, xem sơ đồ ghế và đặt vé trực tuyến.</p>
-      <div class="d-flex flex-wrap gap-3 small">
+      <p class="home-brand-tagline mb-2 mb-md-3" lang="en">TRAVEL MADE EASY</p>
+      <p class="home-hero-description lead text-white text-opacity-75 mb-0 mb-sm-4">Tìm chuyến xe liên tỉnh, xem sơ đồ ghế và đặt vé trực tuyến.</p>
+      <div class="d-none d-sm-flex flex-wrap gap-3 small">
         <span class="d-inline-flex align-items-center gap-1">✓ Giá vé niêm yết</span>
         <span class="d-inline-flex align-items-center gap-1">✓ Chọn ghế trực quan</span>
         <span class="d-inline-flex align-items-center gap-1">✓ Hỗ trợ 24/7</span>
@@ -18,17 +18,17 @@
 
     <div class="col-lg-6">
       <div class="card border-0 shadow-lg rounded-4 text-dark">
-        <div class="card-body p-4">
+        <div class="card-body p-3 p-sm-4">
           <h2 class="h5 fw-bold mb-3">Tìm chuyến xe</h2>
           <form method="get" action="/trips" id="homeSearchForm">
-            <div class="row g-3 align-items-end">
+            <div class="row g-3 align-items-end trip-search-fields">
               <div class="col-12 col-sm-5">
                 <label class="form-label small fw-semibold text-secondary mb-1">Điểm đi</label>
                 <div id="homeFromAutocomplete" class="trips-autocomplete-box"></div>
                 <input type="hidden" name="from" id="homeFromValue">
               </div>
 
-              <div class="col-12 col-sm-2 d-flex justify-content-center">
+              <div class="col-12 col-sm-2 d-flex justify-content-center trip-search-swap">
                 <button type="button" id="homeSwapLocationsBtn"
                   class="btn btn-outline-secondary rounded-circle trips-swap-btn"
                   title="Đổi điểm đi và điểm đến" aria-label="Đổi điểm đi và điểm đến">
@@ -42,13 +42,13 @@
                 <input type="hidden" name="to" id="homeToValue">
               </div>
 
-              <div class="col-12 col-sm-6">
+              <div class="col-12 col-sm-6 trip-search-date">
                 <label for="homeDateInput" class="form-label small fw-semibold text-secondary mb-1">Ngày khởi hành</label>
                 <input type="date" class="form-control" id="homeDateInput" name="date"
                   value="{{todayDate}}" min="{{todayDate}}">
               </div>
 
-              <div class="col-12 col-sm-6 d-grid">
+              <div class="col-12 col-sm-6 d-grid trip-search-submit">
                 <button type="submit" class="btn btn-primary btn-lg fw-semibold">
                   Tìm chuyến xe
                 </button>
@@ -141,7 +141,7 @@
                 </div>
               </div>
 
-              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center pt-2 border-top">
                 <span class="small text-success fw-semibold">
                   Còn {{availableSeats}}/{{totalSeats}} chỗ trống
                 </span>

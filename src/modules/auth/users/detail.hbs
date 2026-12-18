@@ -7,7 +7,7 @@
 
     <div class="card shadow-sm border-0 mb-4">
       <div class="card-body p-4">
-        <form method="post" action="/admin/users/{{user.id}}">
+        <form method="post" action="/admin/users/{{user.id}}" data-rest-url="/api/users/{{user.id}}" data-rest-method="PUT" data-rest-next="/admin/users" data-api-entity="/api/users/{{user.id}}">
           <input type="hidden" name="_csrf" value="{{csrfToken}}">
 
           <div class="row g-3">
@@ -30,7 +30,7 @@
                 type="text"
                 class="form-control"
                 id="fullName"
-                name="fullName"
+                name="fullName" data-api-field="full_name"
                 value="{{user.full_name}}"
                 required
               >
@@ -42,7 +42,7 @@
                 type="tel"
                 class="form-control"
                 id="phone"
-                name="phone"
+                name="phone" data-api-field="phone"
                 value="{{user.phone}}"
                 placeholder="0901234567"
               >
@@ -50,7 +50,7 @@
 
             <div class="col-md-6">
               <label for="role" class="form-label">Vai trò</label>
-              <select class="form-select" id="role" name="role" {{#if (eq user.id currentUser.id)}}disabled{{/if}}>
+              <select class="form-select" id="role" name="role" data-api-field="role" {{#if (eq user.id currentUser.id)}}disabled{{/if}}>
                 <option value="customer" {{#if (eq user.role "customer")}}selected{{/if}}>Khách hàng (customer)</option>
                 <option value="staff" {{#if (eq user.role "staff")}}selected{{/if}}>Nhân viên soát vé (staff)</option>
                 <option value="admin" {{#if (eq user.role "admin")}}selected{{/if}}>Quản trị viên (admin)</option>
@@ -62,7 +62,7 @@
 
             <div class="col-md-6">
               <label for="isActive" class="form-label">Trạng thái tài khoản</label>
-              <select class="form-select" id="isActive" name="isActive" {{#if (eq user.id currentUser.id)}}disabled{{/if}}>
+              <select class="form-select" id="isActive" name="isActive" data-api-field="is_active" {{#if (eq user.id currentUser.id)}}disabled{{/if}}>
                 <option value="1" {{#if user.is_active}}selected{{/if}}>Hoạt động</option>
                 <option value="0" {{#if (not user.is_active)}}selected{{/if}}>Khóa tài khoản</option>
               </select>

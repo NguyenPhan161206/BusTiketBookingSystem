@@ -7,7 +7,7 @@
 
     <div class="card shadow-sm border-0">
       <div class="card-body p-4">
-        <form method="post" action="/admin/users/create">
+        <form method="post" action="/admin/users/create" data-rest-url="/api/users" data-rest-next="/admin/users">
           <input type="hidden" name="_csrf" value="{{csrfToken}}">
 
           <div class="row g-3">

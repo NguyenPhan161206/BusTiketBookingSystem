@@ -5,10 +5,11 @@
  */
 const path = require('node:path');
 const swaggerJsdoc = require('swagger-jsdoc');
+const addProjectOperations = require('../modules/rest-api/openapi');
 
 const modulesGlob = path.resolve(__dirname, '../modules/**/*.js').replace(/\\/g, '/');
 
-module.exports = swaggerJsdoc({
+const spec = swaggerJsdoc({
   definition: {
     openapi: '3.0.3',
     info: {
@@ -22,3 +23,6 @@ module.exports = swaggerJsdoc({
   },
   apis: [modulesGlob],
 });
+
+addProjectOperations(spec);
+module.exports = spec;

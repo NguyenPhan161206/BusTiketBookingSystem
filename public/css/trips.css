@@ -107,9 +107,128 @@
   vertical-align: middle;
 }
 
+.trip-search-filters {
+  --bs-offcanvas-width: min(25rem, 100%);
+}
+
+@media (min-width: 992px) {
+  .trip-search-filters {
+    position: sticky;
+    top: 5.25rem;
+    border-radius: var(--bs-border-radius-xl);
+    background: var(--bs-body-bg);
+    box-shadow: var(--bs-box-shadow-sm);
+  }
+}
+
+@media (max-width: 991.98px) {
+  #tripSearchFilters .btn-close,
+  #resetFiltersBtn,
+  [data-bs-target='#tripSearchFilters'].btn {
+    min-height: 2.75rem;
+  }
+
+  #tripSearchFilters .btn-close {
+    min-width: 2.75rem;
+    box-sizing: border-box;
+  }
+}
+
 @media (min-width: 768px) {
   .border-md-start {
     border-left: 1px solid var(--bs-border-color) !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .home-brand-title {
+    font-size: clamp(1.875rem, 7vw, 2.5rem);
+  }
+
+  .home-hero-description {
+    font-size: 1rem;
+  }
+
+  .trip-search-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.75rem;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .trip-search-fields > div {
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .trip-search-swap {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .trip-search-date,
+  .trip-search-submit {
+    grid-column: 1 / -1;
+  }
+
+  .trip-search-fields .aa-Form,
+  .trip-search-fields .aa-DetachedSearchButton,
+  .trip-search-fields .form-control,
+  .trip-search-fields .btn,
+  .trip-result-actions .btn,
+  #searchDayTabs .btn {
+    min-height: 2.75rem;
+  }
+
+  .trip-search-fields .trips-swap-btn {
+    width: 2.75rem;
+  }
+
+  .trips-autocomplete-box .aa-Input,
+  .aa-DetachedContainer .aa-Input {
+    font-size: 1rem;
+  }
+
+  .trip-result-actions .btn {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .trips-result-timeline > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 375px) and (max-width: 767.98px) {
+  .trip-search-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) 2.75rem;
+  }
+
+  .trip-search-fields > :not(.trip-search-swap, .trip-search-date, .trip-search-submit) {
+    grid-column: 1 / 3;
+  }
+
+  .trip-search-swap {
+    grid-column: 3;
+  }
+
+  .trip-search-date {
+    grid-column: 1;
+  }
+
+  .trip-search-submit {
+    grid-column: 2 / -1;
+  }
+
+  .trip-search-submit .btn {
+    font-size: 1rem;
+    padding-inline: 0.5rem;
   }
 }
 

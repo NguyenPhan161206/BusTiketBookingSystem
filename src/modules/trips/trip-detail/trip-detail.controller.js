@@ -10,7 +10,7 @@ const { buildSeatDeckViewModel, enrichTripForView } = require('../utils/trip-for
  */
 async function loadPublicTripBundle(req) {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
     throw createError(404, 'Không tìm thấy chuyến xe yêu cầu.');
   }
 

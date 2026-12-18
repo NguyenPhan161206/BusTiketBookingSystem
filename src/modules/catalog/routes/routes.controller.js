@@ -2,7 +2,6 @@ const createError = require('http-errors');
 const Route = require('./routes.model');
 const Station = require('../stations/stations.model');
 const { parsePageParams } = require('../../../utils/paginate');
-const { ok } = require('../../../utils/apiResponse');
 
 module.exports = {
   /**
@@ -216,13 +215,5 @@ module.exports = {
     await Route.delete(id);
     req.flash('success', `Đã xóa tuyến xe "${route.name}" thành công!`);
     res.redirect('/admin/routes');
-  },
-
-  /**
-   * API JSON lấy danh sách tuyến xe đang hoạt động (cho TV3 và Autocomplete)
-   */
-  async apiList(_req, res) {
-    const routes = await Route.getAllActive();
-    return ok(res, routes);
   },
 };

@@ -234,7 +234,7 @@
           <div class="d-flex flex-column gap-2 border-top pt-3">
             <div class="small text-muted fw-semibold">Chuyển trạng thái tiếp theo:</div>
             {{#each allowedTransitions}}
-              <form method="post" action="/admin/trips/{{../trip.id}}/status"
+              <form method="post" action="/admin/trips/{{../trip.id}}/status" data-rest-url="/api/trips/{{../trip.id}}" data-rest-method="PUT"
                 class="d-grid js-confirm-form" data-confirm="{{confirm}}">
                 <input type="hidden" name="_csrf" value="{{../csrfToken}}">
                 <input type="hidden" name="status" value="{{status}}">
@@ -249,7 +249,7 @@
         {{/if}}
 
         {{#if trip.canDelete}}
-          <form method="post" action="/admin/trips/{{trip.id}}/delete"
+          <form method="post" action="/admin/trips/{{trip.id}}/delete" data-rest-url="/api/trips/{{trip.id}}" data-rest-method="DELETE" data-rest-next="/admin/trips"
             class="d-grid mt-3 pt-3 border-top js-confirm-form"
             data-confirm="Bạn chắc chắn muốn xóa vĩnh viễn chuyến #{{trip.id}}?">
             <input type="hidden" name="_csrf" value="{{csrfToken}}">

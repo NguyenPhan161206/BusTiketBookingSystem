@@ -68,10 +68,22 @@ module.exports = {
 
     const trips = data.map(enrichTripForView);
 
-    return ok(res, {
-      trips,
-      pagination,
-      query: filters,
-    });
+    const payload = { trips, pagination, query: filters };
+    if (req.query.view === 'cards') {
+      const currentQuery = { ...req.query };
+      delete currentQuery.view;
+      payload.html = await new Promise((resolve, reject) => {
+        res.render('trips/search/fragment', {
+          layout: false,
+          currentPath: '/trips',
+          currentQuery,
+          trips,
+          pagination,
+          query: filters,
+          dayTabs: buildNextDaysStrip(filters.date, 7),
+        }, (error, html) => error ? reject(error) : resolve(html));
+      });
+    }
+    return ok(res, payload);
   },
 };

@@ -59,15 +59,17 @@
     <h2 class="h5 mb-3">Sơ đồ ghế</h2>
     {{#each decks}}
       <h3 class="h6">{{title}}</h3>
-      <div class="booking-seat-grid mb-3" style="--seat-columns: {{colsCount}}">
-        {{#each seats}}
-          <div class="booking-seat-cell" data-state="{{state}}" style="grid-area: {{row}} / {{col}}">
-            <span class="booking-seat-label btn btn-outline-primary w-100 pe-none">
-              <strong class="d-block">{{code}}</strong>
-              <small>{{label}}</small>
-            </span>
-          </div>
-        {{/each}}
+      <div class="booking-seat-scroll mb-3">
+        <div class="booking-seat-grid" style="--seat-columns: {{colsCount}}">
+          {{#each seats}}
+            <div class="booking-seat-cell" data-state="{{state}}" style="grid-area: {{row}} / {{col}}">
+              <span class="booking-seat-label btn btn-outline-primary w-100 pe-none">
+                <strong class="d-block">{{code}}</strong>
+                <small>{{label}}</small>
+              </span>
+            </div>
+          {{/each}}
+        </div>
       </div>
     {{else}}
       <p>Chuyến chưa có sơ đồ ghế.</p>

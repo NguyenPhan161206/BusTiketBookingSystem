@@ -53,7 +53,7 @@ const UserModel = {
     return db(TABLE).where({ id }).del();
   },
 
-  list({ page = 1, perPage = 10, search = '', role = '', status = '' } = {}) {
+  list({ page = 1, perPage = 10, search = '', role = '', status = '', sort = 'newest' } = {}) {
     let query = db(TABLE).select(
       'id',
       'email',
@@ -81,7 +81,8 @@ const UserModel = {
       query = query.where({ is_active: status === 'active' });
     }
 
-    query = query.orderBy('created_at', 'desc');
+    const ordering = { newest: ['created_at', 'desc'], oldest: ['created_at', 'asc'], name: ['full_name', 'asc'] };
+    query = query.orderBy(...(ordering[sort] || ordering.newest)).orderBy('id');
 
     return paginate(query, { page, perPage });
   },

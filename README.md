@@ -24,7 +24,7 @@ Quy ước làm việc nhóm: **[CONTRIBUTING.md](CONTRIBUTING.md)** (bắt bu�
 Yêu cầu Docker Engine có Compose v2 hoặc Docker Desktop. Chạy từ thư mục gốc của dự án.
 
 ```bash
-docker compose --env-file .env.example up -d --build --wait
+SMTP_HOST=mailpit SMTP_PORT=1025 docker compose --env-file .env.example up -d --build --wait
 ```
 
 | Dịch vụ             | Địa chỉ                        |
@@ -43,14 +43,14 @@ Nếu cổng mặc định đang được dùng, đặt một tên Compose proje
 
 ```bash
 APP_PORT=3100 APP_URL=http://localhost:3100 DB_PORT_HOST=5433 MAILPIT_UI_PORT=8027 MAILPIT_SMTP_PORT=1027 \
-  docker compose --env-file .env.example -p busticket-demo up -d --build --wait
+  SMTP_HOST=mailpit SMTP_PORT=1025 docker compose --env-file .env.example -p busticket-demo up -d --build --wait
 ```
 
 **Lỗi `additional privileges requested: pass "--allow=fs.read=..."`** (Compose bản mới build qua bake): build image trước rồi chạy:
 
 ```bash
 docker build -t bustiketbookingsystem-app .
-docker compose --env-file .env.example up -d --no-build --wait
+SMTP_HOST=mailpit SMTP_PORT=1025 docker compose --env-file .env.example up -d --no-build --wait
 ```
 
 ## Chạy local để phát triển
@@ -123,6 +123,7 @@ Nếu `migrate` hoặc `seed` báo lỗi, không chạy tiếp `npm run dev`; s�
 Để chạy bộ kiểm thử HTTP và PostgreSQL, tạo database riêng có tên kết thúc bằng `_test`. Đặt `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` tương ứng và chạy lệnh dưới đây. Bộ kiểm thử tự áp dụng migration, nạp dữ liệu mẫu khi chưa có chuyến và dọn các đơn, chuyến do kiểm thử tạo.
 
 ```bash
+DB_NAME=bus_ticket_test npm run test:api
 DB_NAME=bus_ticket_test npm run test:booking
 ```
 
@@ -137,7 +138,7 @@ Mặc định bong bóng chat có ba tác vụ **Tìm chuyến**, **Hỏi chính
 3. Thử một lượt bằng câu `Xe từ Sài Gòn đi Đà Lạt mai?`. Với dữ liệu mẫu còn lịch chạy, bong bóng hiển thị giờ, giá và số ghế trống. Xem `docker compose logs --tail=50 app` để đối chiếu một dòng `chatbot_ai` với thời gian và số token nếu Gemini trả về. Thử `Xe từ Sài Gòn mai?` để kiểm tra ô điểm đến, `Hành lý ký gửi được mấy kg?` để mở nguồn FAQ và `Mở vé tôi đã đặt` để vào biểu mẫu tra cứu.
 4. Đặt `CHATBOT_AI_ENABLED=false` và chạy `docker compose up -d --wait app` để nạp lại cấu hình. Tải lại trang và thử ba tác vụ trong bong bóng. Khi chạy Node trực tiếp, khởi động lại tiến trình để đổi cấu hình.
 
-Mỗi tin nhắn phù hợp tạo tối đa một lượt gọi Gemini, với thời gian chờ 6 giây. Hạn mức trong bộ nhớ là 5 lượt mỗi phút theo IP kết nối và 30 lượt mỗi ngày theo giờ Việt Nam cho mỗi tiến trình. Mã đặt chỗ, email và số điện thoại nhận diện được mở biểu mẫu tra cứu ngay trong app. Chạy kiểm thử với Gemini giả lập bằng `node --test test/chatbot.test.js`.
+Mỗi tin nhắn phù hợp tạo tối đa một lượt gọi Gemini, với thời gian chờ 12 giây. Khi Gemini quá tải hoặc hết thời gian chờ, chatbot vẫn tra cứu từ dữ liệu của nhà xe cho câu hỏi rõ về hành lý, hoàn hủy vé và câu tìm chuyến dạng “Xe từ … đi … mai?”. Hạn mức trong bộ nhớ là 5 lượt mỗi phút theo IP kết nối và 30 lượt mỗi ngày theo giờ Việt Nam cho mỗi tiến trình. Mã đặt chỗ, email và số điện thoại nhận diện được mở biểu mẫu tra cứu ngay trong app. Chạy kiểm thử với Gemini giả lập bằng `node --test test/chatbot.test.js`.
 
 ## Cấu trúc thư mục
 

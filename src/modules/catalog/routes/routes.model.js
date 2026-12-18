@@ -1,3 +1,4 @@
+const createError = require('http-errors');
 const db = require('../../../db/knex');
 const { paginate } = require('../../../utils/paginate');
 
@@ -7,7 +8,7 @@ module.exports = {
   /**
    * Lấy danh sách tuyến xe có join thông tin bến đi, bến đến, hỗ trợ tìm kiếm & lọc
    */
-  async list({ page = 1, perPage = 10, q = '', originId = '', destinationId = '' } = {}) {
+  async list({ page = 1, perPage = 10, q = '', originId = '', destinationId = '', status = '', sort = 'id' } = {}) {
     let query = db(TABLE)
       .join('stations as origin', 'routes.origin_station_id', 'origin.id')
       .join('stations as dest', 'routes.destination_station_id', 'dest.id')
@@ -17,8 +18,11 @@ module.exports = {
         'origin.province as origin_province',
         'dest.name as destination_name',
         'dest.province as destination_province',
-      )
-      .orderBy('routes.id', 'asc');
+      );
+    if (status) query.where('routes.status', status);
+    if (sort === 'name') query.orderBy('routes.name');
+    if (sort === 'price') query.orderBy('routes.base_price');
+    query.orderBy('routes.id');
 
     if (q && q.trim()) {
       const keyword = `%${q.trim().toLowerCase()}%`;
@@ -64,8 +68,8 @@ module.exports = {
   /**
    * Kiểm tra xem tuyến đã tồn tại giữa 2 bến xe chưa
    */
-  findByEndpoints(originId, destId) {
-    return db(TABLE)
+  findByEndpoints(originId, destId, connection = db) {
+    return connection(TABLE)
       .where({
         origin_station_id: Number(originId),
         destination_station_id: Number(destId),
@@ -76,8 +80,8 @@ module.exports = {
   /**
    * Thêm tuyến xe mới
    */
-  async create(data) {
-    const [route] = await db(TABLE)
+  async create(data, connection = db) {
+    const [route] = await connection(TABLE)
       .insert({
         name: data.name.trim(),
         origin_station_id: Number(data.origin_station_id),
@@ -96,8 +100,8 @@ module.exports = {
   /**
    * Cập nhật tuyến xe
    */
-  async update(id, data) {
-    const [updated] = await db(TABLE)
+  async update(id, data, connection = db) {
+    const [updated] = await connection(TABLE)
       .where({ id })
       .update({
         name: data.name.trim(),
@@ -117,7 +121,13 @@ module.exports = {
    * Xóa tuyến xe
    */
   delete(id) {
-    return db(TABLE).where({ id }).del();
+    return db.transaction(async (trx) => {
+      const route = await trx(TABLE).where({ id }).forUpdate().first('id');
+      if (!route) return 0;
+      const trip = await trx('trips').where({ route_id: id }).first('id');
+      if (trip) throw createError(409, 'Tuyến đã có chuyến xe và cần được giữ lại.');
+      return trx(TABLE).where({ id }).del();
+    });
   },
 
   /**

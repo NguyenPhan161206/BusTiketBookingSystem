@@ -26,35 +26,37 @@
       {{#each decks}}
         <fieldset class="col-12 col-lg-6">
           <legend class="h5">{{title}}</legend>
-          <div class="booking-seat-grid" style="--seat-columns: {{colsCount}}">
-            {{#each seats}}
-              <div class="booking-seat-cell" data-seat-code="{{code}}" data-state="{{state}}" style="grid-area: {{row}} / {{col}}">
-                {{#if @root.currentUser}}
-                  <input class="btn-check" type="checkbox" id="seat-{{floor}}-{{@index}}"
-                         name="seatCodes" value="{{code}}" autocomplete="off" form="hold-seats"
-                         {{#unless isAvailable}}disabled{{/unless}}>
-                  <label class="booking-seat-label btn btn-outline-primary w-100" for="seat-{{floor}}-{{@index}}">
-                    {{> seatStatus}}
-                  </label>
-                {{else}}
-                  <span class="booking-seat-label btn btn-outline-primary w-100 pe-none">
-                    {{> seatStatus}}
-                  </span>
-                {{/if}}
-              </div>
-            {{/each}}
+          <div class="booking-seat-scroll">
+            <div class="booking-seat-grid" style="--seat-columns: {{colsCount}}">
+              {{#each seats}}
+                <div class="booking-seat-cell" data-seat-code="{{code}}" data-state="{{state}}" style="grid-area: {{row}} / {{col}}">
+                  {{#if @root.currentUser}}
+                    <input class="btn-check" type="checkbox" id="seat-{{floor}}-{{@index}}"
+                           name="seatCodes" value="{{code}}" autocomplete="off" form="hold-seats"
+                           {{#unless isAvailable}}disabled{{/unless}}>
+                    <label class="booking-seat-label btn btn-outline-primary w-100" for="seat-{{floor}}-{{@index}}">
+                      {{> seatStatus}}
+                    </label>
+                  {{else}}
+                    <span class="booking-seat-label btn btn-outline-primary w-100 pe-none">
+                      {{> seatStatus}}
+                    </span>
+                  {{/if}}
+                </div>
+              {{/each}}
+            </div>
           </div>
         </fieldset>
       {{/each}}
     </div>
     {{#if currentUser}}
-      <form id="hold-seats" method="post" action="/booking/{{trip.id}}/hold">
+      <form id="hold-seats" method="post" action="/booking/{{trip.id}}/hold" data-rest-url="/api/bookings" data-trip-id="{{trip.id}}" data-array="seatCodes" data-rest-next="/bookings/{code}/checkout">
         <input type="hidden" name="_csrf" value="{{csrfToken}}">
         <p class="small text-secondary">Chọn tối đa 8 ghế. Ghế được giữ tối đa 10 phút sau khi xác nhận.</p>
-        <button class="btn btn-primary" type="submit">Giữ ghế và tiếp tục</button>
+        <div class="booking-actions"><button class="btn btn-primary" type="submit">Giữ ghế và tiếp tục</button></div>
       </form>
     {{else}}
-      <a class="btn btn-primary" href="/auth/login">Đăng nhập để đặt vé</a>
+      <div class="booking-actions"><a class="btn btn-primary" href="/auth/login">Đăng nhập để đặt vé</a></div>
     {{/if}}
   </div>
 {{else}}

@@ -12,13 +12,13 @@
 
 <div class="card border-0 shadow-sm">
   <div class="card-body p-4">
-    <form method="post" action="{{#if isEdit}}/admin/trips/{{trip.id}}/edit{{else}}/admin/trips/create{{/if}}" id="tripSingleForm">
+    <form method="post" action="{{#if isEdit}}/admin/trips/{{trip.id}}/edit{{else}}/admin/trips/create{{/if}}" id="tripSingleForm" data-rest-url="/api/trips{{#if isEdit}}/{{trip.id}}{{/if}}" data-rest-method="{{#if isEdit}}PUT{{else}}POST{{/if}}" data-rest-next="/admin/trips/{id}" {{#if isEdit}}data-api-entity="/api/trips/{{trip.id}}"{{/if}}>
       <input type="hidden" name="_csrf" value="{{csrfToken}}">
 
       <div class="row g-3">
         <div class="col-md-6">
           <label for="tripRouteSelect" class="form-label fw-semibold">Tuyến xe <span class="text-danger">*</span></label>
-          <select id="tripRouteSelect" name="route_id" class="form-select" required>
+          <select id="tripRouteSelect" name="route_id" data-api-field="trip.route_id" class="form-select" required>
             <option value="">-- Chọn tuyến xe --</option>
             {{#each routes}}
               <option value="{{id}}"
@@ -33,7 +33,7 @@
 
         <div class="col-md-6">
           <label for="tripBusSelect" class="form-label fw-semibold">Xe khách</label>
-          <select id="tripBusSelect" name="bus_id" class="form-select">
+          <select id="tripBusSelect" name="bus_id" data-api-field="trip.bus_id" class="form-select">
             <option value="">-- Chưa gán xe (lưu Nháp) --</option>
             {{#each buses}}
               <option value="{{id}}" {{#if (eq id ../trip.bus_id)}}selected{{/if}}>
@@ -58,13 +58,13 @@
 
         <div class="col-md-4">
           <label for="tripPriceInput" class="form-label fw-semibold">Giá vé (VND) <span class="text-danger">*</span></label>
-          <input type="number" id="tripPriceInput" name="price" class="form-control"
+          <input type="number" id="tripPriceInput" name="price" data-api-field="trip.price" class="form-control"
             min="1000" step="1000" value="{{trip.price}}" required>
         </div>
 
         <div class="col-12">
           <label for="tripNotesInput" class="form-label fw-semibold">Ghi chú chuyến</label>
-          <textarea id="tripNotesInput" name="notes" rows="3" class="form-control"
+          <textarea id="tripNotesInput" name="notes" data-api-field="trip.notes" rows="3" class="form-control"
             placeholder="Ví dụ: Có xe trung chuyển nội thành, hỗ trợ hành lý cồng kềnh...">{{trip.notes}}</textarea>
         </div>
 
@@ -72,14 +72,14 @@
           <div class="col-12">
             <div class="border rounded-3 p-3 bg-light d-flex flex-column gap-2">
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="autoPopulateStops" name="auto_populate_stops" value="1"
+                <input class="form-check-input" type="checkbox" id="autoPopulateStops" name="auto_populate_stops" data-api-boolean value="1"
                   {{#if trip.auto_populate_stops}}checked{{/if}}>
                 <label class="form-check-label" for="autoPopulateStops">
                   Tự động nạp các điểm đón/trả mặc định từ bến đi và bến đến của tuyến
                 </label>
               </div>
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="publishNow" name="publish_now" value="1"
+                <input class="form-check-input" type="checkbox" id="publishNow" name="publish_now" data-api-boolean value="1"
                   {{#if trip.publish_now}}checked{{/if}}>
                 <label class="form-check-label fw-semibold text-success" for="publishNow">
                   Mở bán ngay sau khi tạo (yêu cầu đã gán xe và có đủ điểm đón/trả)
