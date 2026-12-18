@@ -25,6 +25,8 @@ function noStore(_req, res, next) {
 
 router.use(['/booking', '/bookings', '/payment', '/lookup', '/api/seats'], noStore);
 router.use(['/bookings', '/payment', '/lookup'], requireAuth);
+router.use('/api/bookings', noStore);
+router.use(require('./api/bookings-api.routes'));
 
 router.get('/booking/:tripId', async (req, res) => {
   const { trip, decks } = await bookingService.getSeatMap(req.params.tripId);

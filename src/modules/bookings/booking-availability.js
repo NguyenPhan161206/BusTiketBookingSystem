@@ -1,5 +1,8 @@
 const db = require('../../db/knex');
 
+const currentStatus = (booking, now) =>
+  booking.status === 'pending' && booking.hold_expires_at <= now ? 'expired' : booking.status;
+
 function occupiedBookings(query, now) {
   return query.where((status) => {
     status.where('bookings.status', 'paid').orWhere((hold) => {
@@ -21,4 +24,4 @@ function getOccupiedSeats(tripId, connection = db, now = connection.fn.now()) {
     .select('booking_seats.seat_code', 'bookings.status');
 }
 
-module.exports = { occupiedBookings, occupiedSeats, getOccupiedSeats };
+module.exports = { currentStatus, occupiedBookings, occupiedSeats, getOccupiedSeats };

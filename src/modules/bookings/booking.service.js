@@ -4,7 +4,7 @@ const db = require('../../db/knex');
 const Trip = require('../trips/trips/trips.model');
 const TripStop = require('../trips/trips/trip-stops.model');
 const { buildSeatDeckViewModel, parseJsonArray } = require('../trips/utils/trip-formatters');
-const { getOccupiedSeats, occupiedBookings } = require('./booking-availability');
+const { currentStatus, getOccupiedSeats, occupiedBookings } = require('./booking-availability');
 const { onPaid } = require('../operations/e-tickets/tickets.service');
 const { canCancel, noticeHours } = require('./cancellation-policy');
 
@@ -42,9 +42,6 @@ function assertAccess(booking, userId) {
     throw createError(404, 'Không tìm thấy đơn đặt vé.');
   }
 }
-
-const currentStatus = (booking, now) =>
-  booking.status === 'pending' && booking.hold_expires_at <= now ? 'expired' : booking.status;
 
 function seatsForBooking(connection, bookingId) {
   return connection('booking_seats').where({ booking_id: bookingId }).orderBy('id');
@@ -154,25 +151,26 @@ function isValidPair(pickup, dropoff) {
   );
 }
 
-async function getBooking(rawCode, userId) {
+async function getBooking(rawCode, userId, { admin = false } = {}) {
   const code = codeFor(rawCode);
   const booking = await db('bookings').where({ code }).first();
-  assertAccess(booking, userId);
+  if (!admin || !booking) assertAccess(booking, userId);
   const now = new Date();
   if (currentStatus(booking, now) === 'expired' && booking.status === 'pending') {
     await expireHolds(db, now, { code });
     booking.status = (await db('bookings').where({ code }).select('status').first()).status;
   }
   const trip = await db('trips').where({ id: booking.trip_id }).first();
-  const [seats, payment] = await Promise.all([
+  const [seats, payments] = await Promise.all([
     seatsForBooking(db, booking.id),
-    db('booking_payments').where({ booking_id: booking.id, kind: 'refund' }).first(),
+    db('booking_payments').where({ booking_id: booking.id }).orderBy('id'),
   ]);
   return {
     booking,
     seats,
     trip,
-    refund: payment,
+    payments,
+    refund: payments.find((payment) => payment.kind === 'refund'),
     canCancel: canCancel(booking, trip, now),
     canContinue:
       booking.status === 'pending' && trip.status === 'active' && trip.departure_time > now,
@@ -199,51 +197,52 @@ async function withBookingLock(rawCode, userId, action, { admin = false } = {}) 
   });
 }
 
-async function saveCheckout(rawCode, userId, body = {}) {
-  return withBookingLock(rawCode, userId, async (trx, booking, trip, now) => {
-    if (
-      currentStatus(booking, now) !== 'pending' ||
-      trip.status !== 'active' ||
-      trip.departure_time <= now
-    ) {
-      throw createError(409, 'Đơn đã hết hạn hoặc chuyến xe không còn mở bán.');
-    }
+async function updateCheckout(trx, booking, trip, now, body) {
+  if (
+    currentStatus(booking, now) !== 'pending' ||
+    trip.status !== 'active' ||
+    trip.departure_time <= now
+  ) {
+    throw createError(409, 'Đơn đã hết hạn hoặc chuyến xe không còn mở bán.');
+  }
 
-    const name = clean(body.contactName);
-    const email = emailFor(body.contactEmail);
-    const phone = clean(body.contactPhone);
-    if (
-      !name ||
-      name.length > 120 ||
-      !validEmail(email) ||
-      !/^[+\d][\d .()-]{7,23}$/.test(phone) ||
-      phone.replace(/\D/g, '').length < 8
-    ) {
-      throw createError(422, 'Vui lòng nhập họ tên, email và số điện thoại hợp lệ.');
-    }
+  const name = clean(body.contactName);
+  const email = emailFor(body.contactEmail);
+  const phone = clean(body.contactPhone);
+  if (
+    !name ||
+    name.length > 120 ||
+    !validEmail(email) ||
+    !/^[+\d][\d .()-]{7,23}$/.test(phone) ||
+    phone.replace(/\D/g, '').length < 8
+  ) {
+    throw createError(422, 'Vui lòng nhập họ tên, email và số điện thoại hợp lệ.');
+  }
 
-    const stops = await TripStop.getByTripId(trip.id, trx);
-    const pickup = stops.find((stop) => stop.id === Number(body.pickupStopId));
-    const dropoff = stops.find((stop) => stop.id === Number(body.dropoffStopId));
-    if (!isValidPair(pickup, dropoff)) {
-      throw createError(422, 'Vui lòng chọn điểm đón trước điểm trả trên cùng chuyến xe.');
-    }
+  const stops = await TripStop.getByTripId(trip.id, trx);
+  const pickup = stops.find((stop) => stop.id === Number(body.pickupStopId));
+  const dropoff = stops.find((stop) => stop.id === Number(body.dropoffStopId));
+  if (!isValidPair(pickup, dropoff)) {
+    throw createError(422, 'Vui lòng chọn điểm đón trước điểm trả trên cùng chuyến xe.');
+  }
 
-    const seats = await seatsForBooking(trx, booking.id);
-    const names = (
-      Array.isArray(body.passengerNames) ? body.passengerNames : [body.passengerNames]
-    ).map(clean);
-    if (
-      names.length !== seats.length ||
-      names.some((passenger) => !passenger || passenger.length > 120)
-    ) {
-      throw createError(422, 'Vui lòng nhập họ tên hành khách cho từng ghế đã giữ.');
-    }
+  const seats = await seatsForBooking(trx, booking.id);
+  const names = (
+    Array.isArray(body.passengerNames) ? body.passengerNames : [body.passengerNames]
+  ).map(clean);
+  if (
+    names.length !== seats.length ||
+    names.some((passenger) => !passenger || passenger.length > 120)
+  ) {
+    throw createError(422, 'Vui lòng nhập họ tên hành khách cho từng ghế đã giữ.');
+  }
 
-    for (const [index, seat] of seats.entries()) {
-      await trx('booking_seats').where({ id: seat.id }).update({ passenger_name: names[index] });
-    }
-    await trx('bookings').where({ id: booking.id }).update({
+  for (const [index, seat] of seats.entries()) {
+    await trx('booking_seats').where({ id: seat.id }).update({ passenger_name: names[index] });
+  }
+  const [updated] = await trx('bookings')
+    .where({ id: booking.id })
+    .update({
       contact_name: name,
       contact_email: email,
       contact_phone: phone,
@@ -252,52 +251,70 @@ async function saveCheckout(rawCode, userId, body = {}) {
       pickup_name: pickup.point_name,
       dropoff_name: dropoff.point_name,
       updated_at: now,
-    });
+    })
+    .returning('*');
+  return updated;
+}
+
+async function saveCheckout(rawCode, userId, body = {}) {
+  await withBookingLock(rawCode, userId, (trx, booking, trip, now) =>
+    updateCheckout(trx, booking, trip, now, body),
+  );
+}
+
+async function recordPayment(trx, booking, trip, now, outcome) {
+  if (booking.status === 'paid') return true;
+  if (
+    currentStatus(booking, now) !== 'pending' ||
+    trip.status !== 'active' ||
+    trip.departure_time <= now
+  ) {
+    throw createError(409, 'Đơn đã hết hạn hoặc chuyến xe không còn mở bán.');
+  }
+  if (!booking.contact_email) throw createError(409, 'Vui lòng điền thông tin đặt vé trước.');
+  const currentTrip = await Trip.findById(trip.id, trx);
+  assertBookable(currentTrip, now);
+  const stops = await TripStop.getByTripId(trip.id, trx);
+  const pickup = stops.find((stop) => stop.id === booking.pickup_stop_id);
+  const dropoff = stops.find((stop) => stop.id === booking.dropoff_stop_id);
+  if (!isValidPair(pickup, dropoff)) {
+    throw createError(409, 'Điểm đón hoặc trả đã thay đổi. Vui lòng sửa thông tin đặt vé.');
+  }
+  const activeCodes = new Set(
+    parseJsonArray(currentTrip.layout_data)
+      .filter((seat) => seat.isActive !== false)
+      .map((seat) => seat.code),
+  );
+  const seats = await seatsForBooking(trx, booking.id);
+  if (!seats.every((seat) => activeCodes.has(seat.seat_code))) {
+    throw createError(409, 'Sơ đồ ghế đã thay đổi. Vui lòng hủy đơn và chọn lại ghế.');
+  }
+  if (outcome === 'failure') return false;
+
+  await trx('booking_payments').insert({
+    booking_id: booking.id,
+    kind: 'charge',
+    amount: booking.total_amount,
   });
+  await trx('bookings').where({ id: booking.id }).update({ status: 'paid', updated_at: now });
+  await onPaid(trx, booking.id);
+  return true;
 }
 
 async function pay(rawCode, userId, outcome) {
   if (!['success', 'failure'].includes(outcome)) {
     throw createError(422, 'Kết quả thanh toán giả lập không hợp lệ.');
   }
+  return withBookingLock(rawCode, userId, (trx, booking, trip, now) =>
+    recordPayment(trx, booking, trip, now, outcome),
+  );
+}
 
-  return withBookingLock(rawCode, userId, async (trx, booking, trip, now) => {
-    if (booking.status === 'paid') return true;
-    if (
-      currentStatus(booking, now) !== 'pending' ||
-      trip.status !== 'active' ||
-      trip.departure_time <= now
-    ) {
-      throw createError(409, 'Đơn đã hết hạn hoặc chuyến xe không còn mở bán.');
-    }
-    if (!booking.contact_email) throw createError(409, 'Vui lòng điền thông tin đặt vé trước.');
-    const currentTrip = await Trip.findById(trip.id, trx);
-    assertBookable(currentTrip, now);
-    const stops = await TripStop.getByTripId(trip.id, trx);
-    const pickup = stops.find((stop) => stop.id === booking.pickup_stop_id);
-    const dropoff = stops.find((stop) => stop.id === booking.dropoff_stop_id);
-    if (!isValidPair(pickup, dropoff)) {
-      throw createError(409, 'Điểm đón hoặc trả đã thay đổi. Vui lòng sửa thông tin đặt vé.');
-    }
-    const activeCodes = new Set(
-      parseJsonArray(currentTrip.layout_data)
-        .filter((seat) => seat.isActive !== false)
-        .map((seat) => seat.code),
-    );
-    const seats = await seatsForBooking(trx, booking.id);
-    if (!seats.every((seat) => activeCodes.has(seat.seat_code))) {
-      throw createError(409, 'Sơ đồ ghế đã thay đổi. Vui lòng hủy đơn và chọn lại ghế.');
-    }
-    if (outcome === 'failure') return false;
-
-    await trx('booking_payments').insert({
-      booking_id: booking.id,
-      kind: 'charge',
-      amount: booking.total_amount,
-    });
-    await trx('bookings').where({ id: booking.id }).update({ status: 'paid', updated_at: now });
-    await onPaid(trx, booking.id);
-    return true;
+async function checkoutAndPay(rawCode, userId, body) {
+  await withBookingLock(rawCode, userId, async (trx, booking, trip, now) => {
+    if (booking.status === 'paid') return;
+    const updated = await updateCheckout(trx, booking, trip, now, body);
+    await recordPayment(trx, updated, trip, now, 'success');
   });
 }
 
@@ -361,6 +378,7 @@ module.exports = {
   getCheckout,
   saveCheckout,
   pay,
+  checkoutAndPay,
   cancel,
   cancelForTrip,
   lookup,
